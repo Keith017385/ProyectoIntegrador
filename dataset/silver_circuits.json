@@ -1,0 +1,71 @@
+{
+	"name": "silver_circuits",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "circuit_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "circuit_ref",
+				"type": "varchar"
+			},
+			{
+				"name": "name",
+				"type": "varchar"
+			},
+			{
+				"name": "location",
+				"type": "varchar"
+			},
+			{
+				"name": "country",
+				"type": "varchar"
+			},
+			{
+				"name": "lat",
+				"type": "decimal",
+				"precision": 9,
+				"scale": 6
+			},
+			{
+				"name": "lng",
+				"type": "decimal",
+				"precision": 9,
+				"scale": 6
+			},
+			{
+				"name": "alt",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "url",
+				"type": "varchar"
+			},
+			{
+				"name": "_source_file",
+				"type": "varchar"
+			},
+			{
+				"name": "_loaded_at",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "circuits"
+		}
+	}
+}

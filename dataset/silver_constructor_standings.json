@@ -1,0 +1,64 @@
+{
+	"name": "silver_constructor_standings",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "constructor_standings_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "race_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "constructor_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "points",
+				"type": "decimal",
+				"precision": 8,
+				"scale": 2
+			},
+			{
+				"name": "position",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "position_text",
+				"type": "varchar"
+			},
+			{
+				"name": "wins",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "_source_file",
+				"type": "varchar"
+			},
+			{
+				"name": "_loaded_at",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "constructor_standings"
+		}
+	}
+}
