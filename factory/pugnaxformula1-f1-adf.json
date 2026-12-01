@@ -1,0 +1,11 @@
+{
+	"name": "pugnaxformula1-f1-adf",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus"
+}
