@@ -1,0 +1,57 @@
+{
+	"name": "bronze_driver_standings",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "bronze"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "driverStandingsId",
+				"type": "varchar"
+			},
+			{
+				"name": "raceId",
+				"type": "varchar"
+			},
+			{
+				"name": "driverId",
+				"type": "varchar"
+			},
+			{
+				"name": "points",
+				"type": "varchar"
+			},
+			{
+				"name": "position",
+				"type": "varchar"
+			},
+			{
+				"name": "positionText",
+				"type": "varchar"
+			},
+			{
+				"name": "wins",
+				"type": "varchar"
+			},
+			{
+				"name": "_source_file",
+				"type": "varchar"
+			},
+			{
+				"name": "_loaded_at",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "bronze",
+			"table": "driver_standings"
+		}
+	}
+}
