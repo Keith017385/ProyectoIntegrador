@@ -54,8 +54,23 @@
 					"name": "driversexiste"
 				},
 				{
-					"name": "select2",
+					"name": "constructorexiste",
 					"description": "Se está cambiando el nombre de source4 a select2 con las caaolumnas \"k\"."
+				},
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "lookup3"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
 				}
 			],
 			"scriptLines": [
@@ -189,7 +204,26 @@
 				"          chk_constructor = constructor_id",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> select2"
+				"     skipDuplicateMapOutputs: true) ~> constructorexiste",
+				"tipos, raceexiste lookup(race_id == chk_race,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"lookup1, driversexiste lookup(driver_id == chk_driver,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"lookup2, constructorexiste lookup(constructor_id == chk_constructor,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup3",
+				"lookup3 filter(!isNull(qualify_id) &&",
+				"!isNull(position) &&",
+				"position >= 1 &&",
+				"!isNull(chk_race) &&",
+				"!isNull(chk_driver) &&",
+				"!isNull(chk_constructor)) ~> filter1",
+				"filter1 window() ~> window1"
 			]
 		}
 	}
