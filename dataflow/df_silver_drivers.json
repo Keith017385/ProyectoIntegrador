@@ -1,16 +1,152 @@
 {
-	"name": "dataflow1",
+	"name": "df_silver_drivers",
 	"properties": {
 		"folder": {
 			"name": "silver"
 		},
 		"type": "MappingDataFlow",
 		"typeProperties": {
-			"sources": [],
-			"sinks": [],
-			"transformations": [],
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
+				}
+			],
 			"scriptLines": [
-				""
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 select(mapColumn(",
+				"          driver_id = driverId,",
+				"          driver_ref = driverRef,",
+				"          number,",
+				"          code,",
+				"          forename,",
+				"          surname,",
+				"          dob,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(driver_ref = iif(trim(driver_ref) == '\\\\N' || trim(driver_ref) == '' || upper(trim(driver_ref)) == 'NULL' || upper(trim(driver_ref)) == 'N/A', toString(null()), trim(driver_ref)),",
+				"          number = iif(trim(number) == '\\\\N' || trim(number) == '' || upper(trim(number)) == 'NULL' || upper(trim(number)) == 'N/A', toString(null()), trim(number)),",
+				"          code = iif(trim(code) == '\\\\N' || trim(code) == '' || upper(trim(code)) == 'NULL' || upper(trim(code)) == 'N/A', toString(null()), trim(code)),",
+				"          forename = iif(trim(forename) == '\\\\N' || trim(forename) == '' || upper(trim(forename)) == 'NULL' || upper(trim(forename)) == 'N/A', toString(null()), trim(forename)),",
+				"          surname = iif(trim(surname) == '\\\\N' || trim(surname) == '' || upper(trim(surname)) == 'NULL' || upper(trim(surname)) == 'N/A', toString(null()), trim(surname)),",
+				"          dob = iif(trim(dob) == '\\\\N' || trim(dob) == '' || upper(trim(dob)) == 'NULL' || upper(trim(dob)) == 'N/A', toString(null()), trim(dob)),",
+				"          nationality = iif(trim(nationality) == '\\\\N' || trim(nationality) == '' || upper(trim(nationality)) == 'NULL' || upper(trim(nationality)) == 'N/A', toString(null()), trim(nationality)),",
+				"          url = iif(trim(url) == '\\\\N' || trim(url) == '' || upper(trim(url)) == 'NULL' || upper(trim(url)) == 'N/A', toString(null()), trim(url))) ~> limpieza",
+				"limpieza derive(driver_id = toInteger(driver_id),",
+				"          code = upper(code),",
+				"          forename = iif(!isNull(forename) && (upper(forename) == forename || lower(forename) == forename), initCap(lower(forename)), forename),",
+				"          surname = iif(!isNull(surname) && (upper(surname) == surname || lower(surname) == surname), initCap(lower(surname)), surname),",
+				"          nationality = case(isNull(nationality), 'Unknown', length(nationality) > 3 && (upper(nationality) == nationality || lower(nationality) == nationality), initCap(lower(nationality)), nationality),",
+				"          dob = case(length(dob) == 11, toDate(dob, 'dd-MMM-yyyy'), substring(dob, 5, 1) == '-', toDate(dob, 'yyyy-MM-dd'), substring(dob, 5, 1) == '/', toDate(dob, 'yyyy/MM/dd'), substring(dob, 3, 1) == '/', toDate(dob, 'dd/MM/yyyy'), substring(dob, 3, 1) == '-', toDate(dob, 'MM-dd-yyyy'), toDate(dob, 'yyyy-MM-dd'))) ~> tipos",
+				"tipos filter(!isNull(driver_id) && !isNull(driver_ref) && !isNull(forename) && !isNull(surname)) ~> filter1",
+				"filter1 window(over(driver_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          driver_id,",
+				"          driver_ref,",
+				"          number,",
+				"          code,",
+				"          forename,",
+				"          surname,",
+				"          dob,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          driver_id,",
+				"          driver_ref,",
+				"          number,",
+				"          code,",
+				"          forename,",
+				"          surname,",
+				"          dob,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}
