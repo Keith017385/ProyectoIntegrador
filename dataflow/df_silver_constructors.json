@@ -1,0 +1,117 @@
+{
+	"name": "df_silver_constructors",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorId as string,",
+				"          constructorRef as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 select(mapColumn(",
+				"          constructor_id = constructorId,",
+				"          constructor_ref = constructorRef,",
+				"          name,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(constructor_ref = iif(trim(constructor_ref) == '\\\\N' || trim(constructor_ref) == '' || upper(trim(constructor_ref)) == 'NULL' || upper(trim(constructor_ref)) == 'N/A', toString(null()), trim(constructor_ref)),",
+				"          name = iif(trim(name) == '\\\\N' || trim(name) == '' || upper(trim(name)) == 'NULL' || upper(trim(name)) == 'N/A', toString(null()), trim(name)),",
+				"          nationality = iif(trim(nationality) == '\\\\N' || trim(nationality) == '' || upper(trim(nationality)) == 'NULL' || upper(trim(nationality)) == 'N/A', toString(null()), trim(nationality)),",
+				"          url = iif(trim(url) == '\\\\N' || trim(url) == '' || upper(trim(url)) == 'NULL' || upper(trim(url)) == 'N/A', toString(null()), trim(url))) ~> limpieza",
+				"limpieza derive(constructor_id = toInteger(constructor_id),",
+				"          nationality = case(isNull(nationality), 'Unknown', length(nationality) > 3 && (upper(nationality) == nationality || lower(nationality) == nationality), initCap(lower(nationality)), nationality)) ~> tipos",
+				"tipos filter(!isNull(constructor_id) && !isNull(constructor_ref) && !isNull(name)) ~> filter1",
+				"filter1 window(over(constructor_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          constructor_id,",
+				"          constructor_ref,",
+				"          name,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

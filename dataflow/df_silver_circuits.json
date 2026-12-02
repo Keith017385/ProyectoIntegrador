@@ -1,0 +1,140 @@
+{
+	"name": "df_silver_circuits",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "dclimpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 select(mapColumn(",
+				"          circuit_id = circuitId,",
+				"          circuit_ref = circuitRef,",
+				"          name,",
+				"          location,",
+				"          country,",
+				"          lat,",
+				"          lng,",
+				"          alt,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(circuit_ref = iif(trim(circuit_ref) == '\\\\N' || trim(circuit_ref) == '' || upper(trim(circuit_ref)) == 'NULL' || upper(trim(circuit_ref)) == 'N/A', toString(null()), trim(circuit_ref)),",
+				"          name = iif(trim(name) == '\\\\N' || trim(name) == '' || upper(trim(name)) == 'NULL' || upper(trim(name)) == 'N/A', toString(null()), trim(name)),",
+				"          location = iif(trim(location) == '\\\\N' || trim(location) == '' || upper(trim(location)) == 'NULL' || upper(trim(location)) == 'N/A', toString(null()), trim(location)),",
+				"          country = iif(trim(country) == '\\\\N' || trim(country) == '' || upper(trim(country)) == 'NULL' || upper(trim(country)) == 'N/A', toString(null()), trim(country)),",
+				"          lat = iif(trim(lat) == '\\\\N' || trim(lat) == '' || upper(trim(lat)) == 'NULL' || upper(trim(lat)) == 'N/A', toString(null()), trim(lat)),",
+				"          lng = iif(trim(lng) == '\\\\N' || trim(lng) == '' || upper(trim(lng)) == 'NULL' || upper(trim(lng)) == 'N/A', toString(null()), trim(lng)),",
+				"          alt = iif(trim(alt) == '\\\\N' || trim(alt) == '' || upper(trim(alt)) == 'NULL' || upper(trim(alt)) == 'N/A', toString(null()), trim(alt))) ~> dclimpieza",
+				"dclimpieza derive(circuit_id = toInteger(circuit_id),",
+				"          lat = toDecimal(lat, 9, 6),",
+				"          lng = toDecimal(lng, 9, 6),",
+				"          alt = toInteger(alt),",
+				"          location = iif(!isNull(location) && (upper(location) == location || lower(location) == location), initCap(lower(location)), location),",
+				"          country = iif(!isNull(country) && length(country) > 3 && (upper(country) == country || lower(country) == country), initCap(lower(country)), country)) ~> tipos",
+				"tipos filter(!isNull(circuit_id) && !isNull(circuit_ref) && !isNull(name) && !isNull(location) && !isNull(country)) ~> filter1",
+				"filter1 window(over(circuit_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          circuit_id,",
+				"          circuit_ref,",
+				"          name,",
+				"          location,",
+				"          country,",
+				"          lat,",
+				"          lng,",
+				"          alt,",
+				"          url,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as decimal(9,6),",
+				"          lng as decimal(9,6),",
+				"          alt as integer,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

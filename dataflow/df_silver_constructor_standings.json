@@ -1,0 +1,213 @@
+{
+	"name": "df_silver_constructor_standings",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_constructor_standings",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "source2"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "source3"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_constructor_standings",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "select2"
+				},
+				{
+					"name": "idconstructores"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select3"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorStandingsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source(output(",
+				"          race_id as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuit_id as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          race_time_utc as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2",
+				"source(output(",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source3",
+				"source1 select(mapColumn(",
+				"          constructor_standings_id = constructorStandingsId,",
+				"          race_id = raceId,",
+				"          constructor_id = constructorId,",
+				"          points,",
+				"          position,",
+				"          position_text = positionText,",
+				"          wins,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(position_text = iif(trim(position_text) == '\\\\N' || trim(position_text) == '' || upper(trim(position_text)) == 'NULL' || upper(trim(position_text)) == 'N/A', toString(null()), trim(position_text))) ~> limpieza",
+				"limpieza derive(constructor_standings_id = toInteger(constructor_standings_id),",
+				"          race_id = toInteger(race_id),",
+				"          constructor_id = toInteger(constructor_id),",
+				"          points = toDecimal(points, 8, 2),",
+				"          position = toShort(position),",
+				"          wins = toShort(wins)) ~> tipos",
+				"tipos, select2 lookup(race_id == chk_race,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"source2 select(mapColumn(",
+				"          chk_race = race_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"source3 select(mapColumn(",
+				"          chk_constructor = constructor_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> idconstructores",
+				"lookup1, idconstructores lookup(constructor_id == chk_constructor,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"lookup2 filter(!isNull(constructor_standings_id) &&",
+				"!isNull(points) &&",
+				"!isNull(position) &&",
+				"!isNull(chk_race) &&",
+				"!isNull(chk_constructor)) ~> filter1",
+				"filter1 window(over(constructor_standings_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          constructor_standings_id,",
+				"          race_id,",
+				"          constructor_id,",
+				"          points,",
+				"          position,",
+				"          position_text,",
+				"          wins,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select3",
+				"select3 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_standings_id as integer,",
+				"          race_id as integer,",
+				"          constructor_id as integer,",
+				"          points as decimal(8,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

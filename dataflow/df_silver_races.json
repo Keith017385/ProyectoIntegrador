@@ -1,0 +1,227 @@
+{
+	"name": "df_silver_races",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_races",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "source2"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "select2"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select3"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          year as string,",
+				"          round as string,",
+				"          circuitId as string,",
+				"          name as string,",
+				"          date as string,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as string,",
+				"          fp1_time as string,",
+				"          fp2_date as string,",
+				"          fp2_time as string,",
+				"          fp3_date as string,",
+				"          fp3_time as string,",
+				"          quali_date as string,",
+				"          quali_time as string,",
+				"          sprint_date as string,",
+				"          sprint_time as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source(output(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as decimal(9,6),",
+				"          lng as decimal(9,6),",
+				"          alt as integer,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2",
+				"source2 select(mapColumn(",
+				"          chk_circuit = circuit_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"source1 select(mapColumn(",
+				"          race_id = raceId,",
+				"          year,",
+				"          round,",
+				"          circuit_id = circuitId,",
+				"          name,",
+				"          date,",
+				"          race_time_utc = time,",
+				"          url,",
+				"          fp1_date,",
+				"          fp1_time,",
+				"          fp2_date,",
+				"          fp2_time,",
+				"          fp3_date,",
+				"          fp3_time,",
+				"          quali_date,",
+				"          quali_time,",
+				"          sprint_date,",
+				"          sprint_time,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 derive(name = iif(trim(name) == '\\\\N' || trim(name) == '' || upper(trim(name)) == 'NULL' || upper(trim(name)) == 'N/A', toString(null()), trim(name)),",
+				"          date = iif(trim(date) == '\\\\N' || trim(date) == '' || upper(trim(date)) == 'NULL' || upper(trim(date)) == 'N/A', toString(null()), trim(date)),",
+				"          race_time_utc = iif(trim(race_time_utc) == '\\\\N' || trim(race_time_utc) == '' || upper(trim(race_time_utc)) == 'NULL' || upper(trim(race_time_utc)) == 'N/A', toString(null()), trim(race_time_utc)),",
+				"          url = iif(trim(url) == '\\\\N' || trim(url) == '' || upper(trim(url)) == 'NULL' || upper(trim(url)) == 'N/A', toString(null()), trim(url)),",
+				"          fp1_date = iif(trim(fp1_date) == '\\\\N' || trim(fp1_date) == '' || upper(trim(fp1_date)) == 'NULL' || upper(trim(fp1_date)) == 'N/A', toString(null()), trim(fp1_date)),",
+				"          fp1_time = iif(trim(fp1_time) == '\\\\N' || trim(fp1_time) == '' || upper(trim(fp1_time)) == 'NULL' || upper(trim(fp1_time)) == 'N/A', toString(null()), trim(fp1_time)),",
+				"          fp2_date = iif(trim(fp2_date) == '\\\\N' || trim(fp2_date) == '' || upper(trim(fp2_date)) == 'NULL' || upper(trim(fp2_date)) == 'N/A', toString(null()), trim(fp2_date)),",
+				"          fp2_time = iif(trim(fp2_time) == '\\\\N' || trim(fp2_time) == '' || upper(trim(fp2_time)) == 'NULL' || upper(trim(fp2_time)) == 'N/A', toString(null()), trim(fp2_time)),",
+				"          fp3_date = iif(trim(fp3_date) == '\\\\N' || trim(fp3_date) == '' || upper(trim(fp3_date)) == 'NULL' || upper(trim(fp3_date)) == 'N/A', toString(null()), trim(fp3_date)),",
+				"          fp3_time = iif(trim(fp3_time) == '\\\\N' || trim(fp3_time) == '' || upper(trim(fp3_time)) == 'NULL' || upper(trim(fp3_time)) == 'N/A', toString(null()), trim(fp3_time)),",
+				"          quali_date = iif(trim(quali_date) == '\\\\N' || trim(quali_date) == '' || upper(trim(quali_date)) == 'NULL' || upper(trim(quali_date)) == 'N/A', toString(null()), trim(quali_date)),",
+				"          quali_time = iif(trim(quali_time) == '\\\\N' || trim(quali_time) == '' || upper(trim(quali_time)) == 'NULL' || upper(trim(quali_time)) == 'N/A', toString(null()), trim(quali_time)),",
+				"          sprint_date = iif(trim(sprint_date) == '\\\\N' || trim(sprint_date) == '' || upper(trim(sprint_date)) == 'NULL' || upper(trim(sprint_date)) == 'N/A', toString(null()), trim(sprint_date)),",
+				"          sprint_time = iif(trim(sprint_time) == '\\\\N' || trim(sprint_time) == '' || upper(trim(sprint_time)) == 'NULL' || upper(trim(sprint_time)) == 'N/A', toString(null()), trim(sprint_time))) ~> limpieza",
+				"limpieza derive(race_id = toInteger(race_id),",
+				"          year = toShort(year),",
+				"          round = toByte(round),",
+				"          circuit_id = toInteger(circuit_id),",
+				"          name = iif(!isNull(name) && (upper(name) == name || lower(name) == name), initCap(lower(name)), name),",
+				"          date = case(length(date) == 11, toDate(date, 'dd-MMM-yyyy'), substring(date, 5, 1) == '-', toDate(date, 'yyyy-MM-dd'), substring(date, 5, 1) == '/', toDate(date, 'yyyy/MM/dd'), substring(date, 3, 1) == '/', toDate(date, 'dd/MM/yyyy'), substring(date, 3, 1) == '-', toDate(date, 'MM-dd-yyyy'), toDate(date, 'yyyy-MM-dd')),",
+				"          fp1_date = toDate(fp1_date, 'yyyy-MM-dd'),",
+				"          fp2_date = toDate(fp2_date, 'yyyy-MM-dd'),",
+				"          fp3_date = toDate(fp3_date, 'yyyy-MM-dd'),",
+				"          sprint_date = toDate(sprint_date, 'yyyy-MM-dd'),",
+				"          quali_date = toDate(quali_date, 'yyyy-MM-dd')) ~> tipos",
+				"tipos, select1 lookup(circuit_id == chk_circuit,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"lookup1 filter(!isNull(race_id) && !isNull(year) && !isNull(round) && !isNull(date) && !isNull(name) && !isNull(chk_circuit)) ~> filter1",
+				"filter1 window(over(race_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          race_id,",
+				"          year,",
+				"          round,",
+				"          circuit_id,",
+				"          name,",
+				"          date,",
+				"          race_time_utc,",
+				"          url,",
+				"          fp1_date,",
+				"          fp1_time,",
+				"          fp2_date,",
+				"          fp2_time,",
+				"          fp3_date,",
+				"          fp3_time,",
+				"          quali_date,",
+				"          quali_time,",
+				"          sprint_date,",
+				"          sprint_time,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select3",
+				"select3 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuit_id as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          race_time_utc as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
