@@ -54,7 +54,8 @@
 					"name": "driversexiste"
 				},
 				{
-					"name": "select2"
+					"name": "select2",
+					"description": "Se está cambiando el nombre de source4 a select2 con las caaolumnas \"k\"."
 				}
 			],
 			"scriptLines": [
@@ -185,7 +186,7 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> driversexiste",
 				"source4 select(mapColumn(",
-				"          {} = constructor_id",
+				"          chk_constructor = constructor_id",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2"
