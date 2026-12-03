@@ -1,0 +1,7 @@
+{
+	"name": "pe-formula1-dfs",
+	"properties": {
+		"privateLinkResourceId": "/subscriptions/b653da81-5d6c-4026-92fa-dd82f686e02c/resourceGroups/rg-cambiaf1-f1/providers/Microsoft.Storage/storageAccounts/cambiaf1f1raw",
+		"groupId": "dfs"
+	}
+}
