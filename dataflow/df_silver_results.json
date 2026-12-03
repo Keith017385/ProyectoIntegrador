@@ -287,7 +287,7 @@
 				"     multiple: false,",
 				"     pickup: 'any',",
 				"     broadcast: 'auto')~> lookup4",
-				"lookup4 split(isNull(result_id) || isNull(race_id) || isNull(driver_id) || isNull(constructor_id) || isNull(chk_race) || isNull(chk_driver) || isNull(chk_constructor) || isNull(chk__status) || isNull(points) || points < 0 || isNull(tipos@grid) || isNull(position_order),",
+				"lookup4 split(isNull(result_id) || isNull(race_id) || isNull(driver_id) || isNull(constructor_id) || isNull(chk_race) || isNull(chk_driver) || isNull(chk_constructor) || isNull(chk__status) || isNull(points) || points < 0 || isNull(grid) || isNull(position_order),",
 				"     disjoint: false) ~> cscalidad@(cuarentena, valid)",
 				"cscalidad@valid window(over(result_id),",
 				"     asc({_source_file}, true),",
