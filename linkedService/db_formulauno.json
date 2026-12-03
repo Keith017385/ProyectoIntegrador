@@ -12,6 +12,10 @@
 			"authenticationType": "SQL",
 			"userName": "f1admin",
 			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQDdGOTI4OTgxLTZCNjAtNDg3QS1BNzI4LTk2RkQ3MDRCMDM4QV9mNDA2OTQ0Yi0zM2VhLTRmZjQtYTcyMy1mNWFhNDk0MmQ4ZjYiDQp9"
+		},
+		"connectVia": {
+			"referenceName": "IR-Formula1-Privado",
+			"type": "IntegrationRuntimeReference"
 		}
 	}
 }
