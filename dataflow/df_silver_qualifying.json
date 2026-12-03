@@ -1,0 +1,275 @@
+{
+	"name": "df_silver_qualifying",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_qualifying",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "source2"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source3"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "source4"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_qualifying",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "races"
+				},
+				{
+					"name": "drivers"
+				},
+				{
+					"name": "constructors"
+				},
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "lookup3"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source(output(",
+				"          race_id as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuit_id as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          race_time_utc as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2",
+				"source(output(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source3",
+				"source(output(",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source4",
+				"source1 select(mapColumn(",
+				"          qualify_id = qualifyId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          constructor_id = constructorId,",
+				"          number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(q1 = iif(trim(q1) == '\\\\N' || trim(q1) == '' || upper(trim(q1)) == 'NULL' || upper(trim(q1)) == 'N/A', toString(null()), trim(q1)),",
+				"          q2 = iif(trim(q2) == '\\\\N' || trim(q2) == '' || upper(trim(q2)) == 'NULL' || upper(trim(q2)) == 'N/A', toString(null()), trim(q2)),",
+				"          q3 = iif(trim(q3) == '\\\\N' || trim(q3) == '' || upper(trim(q3)) == 'NULL' || upper(trim(q3)) == 'N/A', toString(null()), trim(q3))) ~> limpieza",
+				"limpieza derive(qualify_id = toInteger(qualify_id),",
+				"          race_id = toInteger(race_id),",
+				"          driver_id = toInteger(driver_id),",
+				"          constructor_id = toInteger(constructor_id),",
+				"          number = toShort(number),",
+				"          position = toShort(position)) ~> tipos",
+				"source2 select(mapColumn(",
+				"          chk_race = race_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> races",
+				"source3 select(mapColumn(",
+				"          chk_driver = driver_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> drivers",
+				"source4 select(mapColumn(",
+				"          chk_constructor = constructor_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> constructors",
+				"tipos, races lookup(race_id == chk_race,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"lookup1, drivers lookup(driver_id == chk_driver,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"lookup2, constructors lookup(constructor_id == chk_constructor,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup3",
+				"lookup3 filter(!isNull(qualify_id) &&",
+				"!isNull(position) &&",
+				"position >= 1 &&",
+				"!isNull(chk_race) &&",
+				"!isNull(chk_driver) &&",
+				"!isNull(chk_constructor)) ~> filter1",
+				"filter1 window(over(qualify_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          qualify_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          constructor_id,",
+				"          number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualify_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          number as integer,",
+				"          position as integer,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          qualify_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          constructor_id,",
+				"          number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3,",
+				"          {_source_file}",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
