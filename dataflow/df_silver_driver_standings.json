@@ -1,0 +1,227 @@
+{
+	"name": "df_silver_driver_standings",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_driver_standings",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "source2"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source3"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_driver_standings",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "limpieza"
+				},
+				{
+					"name": "tipos"
+				},
+				{
+					"name": "race"
+				},
+				{
+					"name": "driver"
+				},
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverStandingsId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source(output(",
+				"          race_id as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuit_id as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          race_time_utc as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2",
+				"source(output(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source3",
+				"source1 select(mapColumn(",
+				"          driver_standings_id = driverStandingsId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          points,",
+				"          position,",
+				"          position_text = positionText,",
+				"          wins,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(position_text = iif(trim(position_text) == '\\\\N' || trim(position_text) == '' || upper(trim(position_text)) == 'NULL' || upper(trim(position_text)) == 'N/A', toString(null()), trim(position_text))) ~> limpieza",
+				"limpieza derive(driver_standings_id = toInteger(driver_standings_id),",
+				"          race_id = toInteger(race_id),",
+				"          driver_id = toInteger(driver_id),",
+				"          points = toDecimal(points, 8, 2),",
+				"          position = toShort(position),",
+				"          wins = toShort(wins)) ~> tipos",
+				"source2 select(mapColumn(",
+				"          check_race = race_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> race",
+				"source3 select(mapColumn(",
+				"          check_driver = driver_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> driver",
+				"tipos, race lookup(race_id == check_race,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"lookup1, driver lookup(driver_id == check_driver,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"lookup2 filter(!isNull(driver_standings_id) &&",
+				"!isNull(points) &&",
+				"!isNull(position) &&",
+				"!isNull(check_race) &&",
+				"!isNull(check_driver)) ~> filter1",
+				"filter1 window(over(driver_standings_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          driver_standings_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          points,",
+				"          position,",
+				"          position_text,",
+				"          wins,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_standings_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          points as decimal(8,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          driver_standings_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          points,",
+				"          position,",
+				"          position_text,",
+				"          wins,",
+				"          {_source_file}",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

@@ -147,7 +147,7 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select3",
 				"select3 derive(points = iif(trim(points) == '\\\\N' || trim(points) == '' || upper(trim(points)) == 'NULL' || upper(trim(points)) == 'N/A', toString(null()), trim(points)),",
-				"          status = iif(trim(status) == '\\\\N' || trim(status) == '' || upper(trim(status)) == 'NULL' || upper(trim(status)) == 'N/A', toString(null()), trim(status))) ~> limpieza",
+				"          status = iif(trim(status) == '\\\\N', toString(null()), trim(status))) ~> limpieza",
 				"limpieza derive(constructor_results_id = toInteger(constructor_results_id),",
 				"          race_id = toInteger(race_id),",
 				"          constructor_id = toInteger(constructor_id),",
