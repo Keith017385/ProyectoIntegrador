@@ -206,7 +206,17 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          constructor_standings_id,",
+				"          race_id,",
+				"          constructor_id,",
+				"          points,",
+				"          position,",
+				"          position_text,",
+				"          wins,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}

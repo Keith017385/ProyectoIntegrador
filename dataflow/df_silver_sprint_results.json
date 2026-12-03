@@ -34,9 +34,24 @@
 						"type": "DatasetReference"
 					},
 					"name": "source4"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_status",
+						"type": "DatasetReference"
+					},
+					"name": "source5"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_sprint_results",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [
 				{
 					"name": "select1"
@@ -71,6 +86,18 @@
 				},
 				{
 					"name": "window1"
+				},
+				{
+					"name": "statusexiste"
+				},
+				{
+					"name": "lookup4"
+				},
+				{
+					"name": "filter2"
+				},
+				{
+					"name": "select2"
 				}
 			],
 			"scriptLines": [
@@ -154,6 +181,16 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source4",
+				"source(output(",
+				"          status_id as integer,",
+				"          status as string,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source5",
 				"source1 select(mapColumn(",
 				"          result_id = resultId,",
 				"          race_id = raceId,",
@@ -189,7 +226,8 @@
 				"          laps = toShort(laps),",
 				"          milliseconds = toLong(milliseconds),",
 				"          fastest_lap = toShort(fastest_lap),",
-				"          fastest_lap_time = toInteger(status_id)) ~> tipos",
+				"          fastest_lap_time = toInteger(status_id),",
+				"          status_id = toInteger(status_id)) ~> tipos",
 				"source2 select(mapColumn(",
 				"          chk_race = race_id",
 				"     ),",
@@ -217,13 +255,98 @@
 				"     multiple: false,",
 				"     pickup: 'any',",
 				"     broadcast: 'auto')~> lookup3",
-				"lookup3 filter(!isNull(qualify_id) &&",
-				"!isNull(position) &&",
-				"position >= 1 &&",
+				"lookup4 filter(!isNull(result_id) &&",
+				"!isNull(grid) &&",
+				"!isNull(position_order) &&",
+				"!isNull(points) &&",
+				"points >= 0 &&",
 				"!isNull(chk_race) &&",
 				"!isNull(chk_driver) &&",
-				"!isNull(chk_constructor)) ~> filter1",
-				"filter1 window() ~> window1"
+				"!isNull(chk_constructor) &&",
+				"!isNull(chk_status)) ~> filter1",
+				"filter1 window(over(result_id),",
+				"     asc({_source_file}, true),",
+				"     rn = rowNumber()) ~> window1",
+				"source5 select(mapColumn(",
+				"          chk_status = status_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> statusexiste",
+				"lookup3, statusexiste lookup(status_id == chk_status,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup4",
+				"window1 filter(rn == 1) ~> filter2",
+				"filter2 select(mapColumn(",
+				"          result_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          constructor_id,",
+				"          number,",
+				"          grid,",
+				"          position,",
+				"          position_text,",
+				"          position_order,",
+				"          points,",
+				"          laps,",
+				"          race_time_text,",
+				"          milliseconds,",
+				"          fastest_lap,",
+				"          fastest_lap_time,",
+				"          status_id,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          result_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          number as string,",
+				"          grid as integer,",
+				"          position as integer,",
+				"          position_text as string,",
+				"          position_order as integer,",
+				"          points as decimal(8,2),",
+				"          laps as integer,",
+				"          race_time_text as string,",
+				"          milliseconds as long,",
+				"          fastest_lap as integer,",
+				"          fastest_lap_time as string,",
+				"          status_id as integer,",
+				"          {_source_file} as string,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          result_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          constructor_id,",
+				"          number,",
+				"          grid,",
+				"          position,",
+				"          position_text,",
+				"          position_order,",
+				"          points,",
+				"          laps,",
+				"          race_time_text,",
+				"          milliseconds,",
+				"          fastest_lap,",
+				"          fastest_lap_time,",
+				"          status_id,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}

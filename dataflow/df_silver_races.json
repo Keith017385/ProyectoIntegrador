@@ -148,7 +148,7 @@
 				"          sprint_time = iif(trim(sprint_time) == '\\\\N' || trim(sprint_time) == '' || upper(trim(sprint_time)) == 'NULL' || upper(trim(sprint_time)) == 'N/A', toString(null()), trim(sprint_time))) ~> limpieza",
 				"limpieza derive(race_id = toInteger(race_id),",
 				"          year = toShort(year),",
-				"          round = toByte(round),",
+				"          round = toInteger(round),",
 				"          circuit_id = toInteger(circuit_id),",
 				"          name = iif(!isNull(name) && (upper(name) == name || lower(name) == name), initCap(lower(name)), name),",
 				"          date = case(length(date) == 11, toDate(date, 'dd-MMM-yyyy'), substring(date, 5, 1) == '-', toDate(date, 'yyyy-MM-dd'), substring(date, 5, 1) == '/', toDate(date, 'yyyy/MM/dd'), substring(date, 3, 1) == '/', toDate(date, 'dd/MM/yyyy'), substring(date, 3, 1) == '-', toDate(date, 'MM-dd-yyyy'), toDate(date, 'yyyy-MM-dd')),",
@@ -220,7 +220,28 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id,",
+				"          year,",
+				"          round,",
+				"          circuit_id,",
+				"          name,",
+				"          date,",
+				"          race_time_utc,",
+				"          url,",
+				"          fp1_date,",
+				"          fp1_time,",
+				"          fp2_date,",
+				"          fp2_time,",
+				"          fp3_date,",
+				"          fp3_time,",
+				"          quali_date,",
+				"          quali_time,",
+				"          sprint_date,",
+				"          sprint_time,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}

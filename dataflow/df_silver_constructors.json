@@ -110,7 +110,15 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          constructor_id,",
+				"          constructor_ref,",
+				"          name,",
+				"          nationality,",
+				"          url,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}

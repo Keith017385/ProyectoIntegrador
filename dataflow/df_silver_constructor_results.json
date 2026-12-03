@@ -193,7 +193,15 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          constructor_results_id,",
+				"          race_id,",
+				"          constructor_id,",
+				"          points,",
+				"          status,",
+				"          {_source_file}",
+				"     )) ~> sink1"
 			]
 		}
 	}
