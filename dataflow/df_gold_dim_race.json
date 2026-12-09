@@ -24,19 +24,10 @@
           "name": "sink1"
         }
       ],
-      "transformations": [
-        {
-          "name": "mapearDimension"
-        },
-        {
-          "name": "upsertsink1"
-        }
-      ],
+      "transformations": [],
       "scriptLines": [
-        "source(output({race_id} as integer,{year} as short,{round} as short,{circuit_id} as integer,{name} as string,{date} as date,{race_time_utc} as timestamp,{url} as string,{fp1_date} as date,{fp1_time} as timestamp,{fp2_date} as date,{fp2_time} as timestamp,{fp3_date} as date,{fp3_time} as timestamp,{quali_date} as date,{quali_time} as timestamp,{sprint_date} as date,{sprint_time} as timestamp,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
-        "source1 select(mapColumn({race_id} = {race_id},{season_year} = {year},{round_number} = {round},{race_name} = {name},{race_date} = {date},{race_time_utc} = {race_time_utc}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
-        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
-        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['race_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_id} = {race_id},{season_year} = {season_year},{round_number} = {round_number},{race_name} = {race_name},{race_date} = {race_date},{race_time_utc} = {race_time_utc})) ~> sink1"
+        "source(output({race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), allowSchemaDrift: false, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT DISTINCT s.race_id, s.[year] AS season_year, s.[round] AS round_number, s.name AS race_name, s.[date] AS race_date, s.race_time_utc FROM silver.races s WHERE NOT EXISTS (SELECT 1 FROM gold.dim_race g WHERE g.race_id = s.race_id)', format: 'query') ~> source1",
+        "source1 sink(allowSchemaDrift: false, validateSchema: false, input({race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), deletable:false, insertable:true, updateable:false, upsertable:false, format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_id} = {race_id},{season_year} = {season_year},{round_number} = {round_number},{race_name} = {race_name},{race_date} = {race_date},{race_time_utc} = {race_time_utc})) ~> sink1"
       ]
     }
   }

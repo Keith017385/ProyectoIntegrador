@@ -1,7 +1,7 @@
 {
   "name": "gold_pipeline",
   "properties": {
-    "description": "Seis dimensiones y cinco hechos mediante Mapping Data Flows, con búsquedas de claves, cálculos, validación y upsert.",
+    "description": "Carga secuencial de dimensiones y hechos. Cada consulta selecciona las claves que faltan en Gold.",
     "folder": {
       "name": "Gold"
     },
@@ -32,7 +32,14 @@
       {
         "name": "dim_race",
         "type": "ExecuteDataFlow",
-        "dependsOn": [],
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
         "policy": {
           "timeout": "0.02:00:00",
           "retry": 0,
@@ -54,7 +61,14 @@
       {
         "name": "dim_driver",
         "type": "ExecuteDataFlow",
-        "dependsOn": [],
+        "dependsOn": [
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
         "policy": {
           "timeout": "0.02:00:00",
           "retry": 0,
@@ -76,7 +90,14 @@
       {
         "name": "dim_constructor",
         "type": "ExecuteDataFlow",
-        "dependsOn": [],
+        "dependsOn": [
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
         "policy": {
           "timeout": "0.02:00:00",
           "retry": 0,
@@ -98,7 +119,14 @@
       {
         "name": "dim_circuit",
         "type": "ExecuteDataFlow",
-        "dependsOn": [],
+        "dependsOn": [
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
         "policy": {
           "timeout": "0.02:00:00",
           "retry": 0,
@@ -120,7 +148,14 @@
       {
         "name": "dim_status",
         "type": "ExecuteDataFlow",
-        "dependsOn": [],
+        "dependsOn": [
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
         "policy": {
           "timeout": "0.02:00:00",
           "retry": 0,
@@ -143,36 +178,6 @@
         "name": "fact_race_results",
         "type": "ExecuteDataFlow",
         "dependsOn": [
-          {
-            "activity": "dim_date",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_race",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_driver",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_constructor",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_circuit",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
           {
             "activity": "dim_status",
             "dependencyConditions": [
@@ -203,37 +208,7 @@
         "type": "ExecuteDataFlow",
         "dependsOn": [
           {
-            "activity": "dim_date",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_race",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_driver",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_constructor",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_circuit",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_status",
+            "activity": "fact_race_results",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -262,37 +237,7 @@
         "type": "ExecuteDataFlow",
         "dependsOn": [
           {
-            "activity": "dim_date",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_race",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_driver",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_constructor",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_circuit",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_status",
+            "activity": "fact_pit_stops",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -321,37 +266,7 @@
         "type": "ExecuteDataFlow",
         "dependsOn": [
           {
-            "activity": "dim_date",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_race",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_driver",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_constructor",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_circuit",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_status",
+            "activity": "fact_qualifying",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -380,37 +295,7 @@
         "type": "ExecuteDataFlow",
         "dependsOn": [
           {
-            "activity": "dim_date",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_race",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_driver",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_constructor",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_circuit",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "dim_status",
+            "activity": "fact_sprint_results",
             "dependencyConditions": [
               "Succeeded"
             ]

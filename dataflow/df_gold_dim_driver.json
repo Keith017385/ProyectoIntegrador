@@ -26,21 +26,13 @@
       ],
       "transformations": [
         {
-          "name": "atributosPiloto"
-        },
-        {
-          "name": "mapearDimension"
-        },
-        {
-          "name": "upsertsink1"
+          "name": "Derivadas"
         }
       ],
       "scriptLines": [
-        "source(output({driver_id} as integer,{driver_ref} as string,{number} as string,{code} as string,{forename} as string,{surname} as string,{dob} as date,{nationality} as string,{url} as string,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
-        "source1 derive(number=toShort(number), full_name=concat(forename,' ',surname), nationality=coalesce(nationality,'Unknown')) ~> atributosPiloto",
-        "atributosPiloto select(mapColumn({driver_id} = {driver_id},{driver_ref} = {driver_ref},{permanent_number} = {number},{driver_code} = {code},{forename} = {forename},{surname} = {surname},{full_name} = {full_name},{dob} = {dob},{nationality} = {nationality}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
-        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
-        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({driver_id} as integer,{driver_ref} as string,{permanent_number} as short,{driver_code} as string,{forename} as string,{surname} as string,{full_name} as string,{dob} as date,{nationality} as string), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['driver_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({driver_id} = {driver_id},{driver_ref} = {driver_ref},{permanent_number} = {permanent_number},{driver_code} = {driver_code},{forename} = {forename},{surname} = {surname},{full_name} = {full_name},{dob} = {dob},{nationality} = {nationality})) ~> sink1"
+        "source(output({driver_id} as integer,{driver_ref} as string,{permanent_number} as short,{driver_code} as string,{forename} as string,{surname} as string,{dob} as date,{nationality} as string), allowSchemaDrift: false, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT DISTINCT s.driver_id, s.driver_ref, TRY_CONVERT(smallint,s.number) AS permanent_number, s.code AS driver_code, s.forename, s.surname, s.dob, COALESCE(s.nationality,\\'Unknown\\') AS nationality FROM silver.drivers s WHERE NOT EXISTS (SELECT 1 FROM gold.dim_driver g WHERE g.driver_id = s.driver_id)', format: 'query') ~> source1",
+        "source1 derive({full_name}=concat(forename,' ',surname)) ~> Derivadas",
+        "Derivadas sink(allowSchemaDrift: false, validateSchema: false, input({driver_id} as integer,{driver_ref} as string,{permanent_number} as short,{driver_code} as string,{forename} as string,{surname} as string,{dob} as date,{nationality} as string,{full_name} as string), deletable:false, insertable:true, updateable:false, upsertable:false, format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({driver_id} = {driver_id},{driver_ref} = {driver_ref},{permanent_number} = {permanent_number},{driver_code} = {driver_code},{forename} = {forename},{surname} = {surname},{dob} = {dob},{nationality} = {nationality},{full_name} = {full_name})) ~> sink1"
       ]
     }
   }
