@@ -12,56 +12,7 @@
             "referenceName": "silver_lap_times",
             "type": "DatasetReference"
           },
-          "name": "source1"
-        },
-        {
-          "dataset": {
-            "referenceName": "silver_results",
-            "type": "DatasetReference"
-          },
-          "name": "sourceResults"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_dim_race",
-            "type": "DatasetReference"
-          },
-          "name": "sourceRace"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_dim_date",
-            "type": "DatasetReference"
-          },
-          "name": "sourceDate"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_dim_driver",
-            "type": "DatasetReference"
-          },
-          "name": "sourceDriver"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_dim_constructor",
-            "type": "DatasetReference"
-          },
-          "name": "sourceConstructor"
-        },
-        {
-          "dataset": {
-            "referenceName": "silver_races",
-            "type": "DatasetReference"
-          },
-          "name": "sourceRaceCircuit"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_dim_circuit",
-            "type": "DatasetReference"
-          },
-          "name": "sourceCircuit"
+          "name": "vueltasSilver"
         }
       ],
       "sinks": [
@@ -71,120 +22,21 @@
             "type": "DatasetReference"
           },
           "name": "sink1"
-        },
-        {
-          "dataset": {
-            "referenceName": "gold_load_rejections",
-            "type": "DatasetReference"
-          },
-          "name": "sinkRechazos"
         }
       ],
       "transformations": [
         {
-          "name": "constructorPorCarrera"
-        },
-        {
-          "name": "constructorUnico"
-        },
-        {
-          "name": "lookupConstructorEnResultados"
-        },
-        {
-          "name": "keysRace"
-        },
-        {
-          "name": "lookupRace"
-        },
-        {
-          "name": "keysDate"
-        },
-        {
-          "name": "lookupDate"
-        },
-        {
-          "name": "keysDriver"
-        },
-        {
-          "name": "lookupDriver"
-        },
-        {
-          "name": "keysConstructor"
-        },
-        {
-          "name": "lookupConstructor"
-        },
-        {
-          "name": "keysRaceCircuit"
-        },
-        {
-          "name": "lookupRaceCircuit"
-        },
-        {
-          "name": "keysCircuit"
-        },
-        {
-          "name": "lookupCircuit"
-        },
-        {
-          "name": "segundos"
-        },
-        {
-          "name": "validarGold"
-        },
-        {
-          "name": "mapearHechos"
-        },
-        {
-          "name": "fechaCarga"
+          "name": "calcularSegundos"
         },
         {
           "name": "upsertsink1"
-        },
-        {
-          "name": "motivoRechazo"
-        },
-        {
-          "name": "mapearRechazos"
-        },
-        {
-          "name": "upsertsinkRechazos"
         }
       ],
       "scriptLines": [
-        "source(output({race_id} as integer,{driver_id} as integer,{lap} as short,{position} as short,{lap_time_text} as string,{milliseconds} as integer,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
-        "source(output({result_id} as integer,{race_id} as integer,{driver_id} as integer,{constructor_id} as integer,{number} as string,{grid} as short,{position} as short,{position_text} as string,{position_order} as short,{points} as decimal(8,2),{laps} as short,{race_time_text} as string,{milliseconds} as long,{fastest_lap} as short,{rank} as short,{fastest_lap_time} as string,{fastest_lap_speed} as decimal(8,3),{status_id} as integer,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceResults",
-        "sourceResults aggregate(groupBy(result_race_id=race_id,result_driver_id=driver_id), constructor_id=min(constructor_id), constructor_count=countDistinct(constructor_id)) ~> constructorPorCarrera",
-        "constructorPorCarrera filter(constructor_count == 1) ~> constructorUnico",
-        "source1, constructorUnico lookup(race_id == result_race_id && driver_id == result_driver_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupConstructorEnResultados",
-        "source(output({race_sk} as integer,{race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceRace",
-        "sourceRace select(mapColumn({chk_race_id} = {race_id},{race_sk} = {race_sk},{race_date} = {race_date}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysRace",
-        "lookupConstructorEnResultados, keysRace lookup(race_id == chk_race_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupRace",
-        "source(output({date_sk} as integer,{full_date} as date,{year} as short,{decade} as string,{quarter} as short,{month} as short,{month_name} as string,{day_of_week} as string), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceDate",
-        "sourceDate select(mapColumn({chk_date} = {full_date},{date_sk} = {date_sk}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysDate",
-        "lookupRace, keysDate lookup(race_date == chk_date, multiple:false, pickup:'any', broadcast:'auto') ~> lookupDate",
-        "source(output({driver_sk} as integer,{driver_id} as integer,{driver_ref} as string,{permanent_number} as short,{driver_code} as string,{forename} as string,{surname} as string,{full_name} as string,{dob} as date,{nationality} as string), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceDriver",
-        "sourceDriver select(mapColumn({chk_driver_id} = {driver_id},{driver_sk} = {driver_sk},{driver_dob} = {dob}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysDriver",
-        "lookupDate, keysDriver lookup(driver_id == chk_driver_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupDriver",
-        "source(output({constructor_sk} as integer,{constructor_id} as integer,{constructor_ref} as string,{constructor_name} as string,{nationality} as string), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceConstructor",
-        "sourceConstructor select(mapColumn({chk_constructor_id} = {constructor_id},{constructor_sk} = {constructor_sk}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysConstructor",
-        "lookupDriver, keysConstructor lookup(constructor_id == chk_constructor_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupConstructor",
-        "source(output({race_id} as integer,{year} as short,{round} as short,{circuit_id} as integer,{name} as string,{date} as date,{race_time_utc} as timestamp,{url} as string,{fp1_date} as date,{fp1_time} as timestamp,{fp2_date} as date,{fp2_time} as timestamp,{fp3_date} as date,{fp3_time} as timestamp,{quali_date} as date,{quali_time} as timestamp,{sprint_date} as date,{sprint_time} as timestamp,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceRaceCircuit",
-        "sourceRaceCircuit select(mapColumn({chk_circuit_race_id} = {race_id},{circuit_id} = {circuit_id}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysRaceCircuit",
-        "lookupConstructor, keysRaceCircuit lookup(race_id == chk_circuit_race_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupRaceCircuit",
-        "source(output({circuit_sk} as integer,{circuit_id} as integer,{circuit_ref} as string,{circuit_name} as string,{location} as string,{country} as string,{latitude} as decimal(9,6),{longitude} as decimal(9,6),{altitude_m} as integer), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> sourceCircuit",
-        "sourceCircuit select(mapColumn({chk_circuit_id} = {circuit_id},{circuit_sk} = {circuit_sk}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> keysCircuit",
-        "lookupRaceCircuit, keysCircuit lookup(circuit_id == chk_circuit_id, multiple:false, pickup:'any', broadcast:'auto') ~> lookupCircuit",
-        "lookupCircuit derive(duration_sec=toDecimal(toLong(milliseconds)/1000.0,8,3)) ~> segundos",
-        "segundos split(!isNull(race_sk) && !isNull(date_sk) && !isNull(driver_sk) && !isNull(constructor_sk) && !isNull(circuit_sk) && !isNull(lap) && lap >= 1 && !isNull(milliseconds) && milliseconds > 0 && milliseconds <= 99999999 && !isNull(position) && position >= 1, disjoint:false) ~> validarGold@(validos,rechazados)",
-        "validarGold@validos select(mapColumn({race_sk} = {race_sk},{date_sk} = {date_sk},{driver_sk} = {driver_sk},{constructor_sk} = {constructor_sk},{circuit_sk} = {circuit_sk},{lap_number} = {lap},{lap_time_ms} = {milliseconds},{lap_time_sec} = {duration_sec},{lap_position} = {position}),skipDuplicateMapInputs:true,skipDuplicateMapOutputs:true) ~> mapearHechos",
-        "mapearHechos derive({_loaded_at}=currentUTC()) ~> fechaCarga",
-        "fechaCarga alterRow(upsertIf(true())) ~> upsertsink1",
-        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{lap_number} as short,{lap_time_ms} as integer,{lap_time_sec} as decimal(8,3),{lap_position} as short,{_loaded_at} as timestamp), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['race_sk','driver_sk','lap_number'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_sk} = {race_sk},{date_sk} = {date_sk},{driver_sk} = {driver_sk},{constructor_sk} = {constructor_sk},{circuit_sk} = {circuit_sk},{lap_number} = {lap_number},{lap_time_ms} = {lap_time_ms},{lap_time_sec} = {lap_time_sec},{lap_position} = {lap_position},{_loaded_at} = {_loaded_at})) ~> sink1",
-        "validarGold@rechazados derive(source_table='silver.lap_times',source_key=concat(toString(race_id),'/',toString(driver_id),'/',toString(lap)),reason='Dimensión ausente o medida obligatoria inválida') ~> motivoRechazo",
-        "motivoRechazo select(mapColumn(source_table,source_key,reason),skipDuplicateMapInputs:true,skipDuplicateMapOutputs:true) ~> mapearRechazos",
-        "mapearRechazos alterRow(upsertIf(true())) ~> upsertsinkRechazos",
-        "upsertsinkRechazos sink(allowSchemaDrift: false, validateSchema: false, input({source_table} as string,{source_key} as string,{reason} as string), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['source_table','source_key'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({source_table} = {source_table},{source_key} = {source_key},{reason} = {reason})) ~> sinkRechazos"
+        "source(output({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{lap_number} as short,{lap_position} as short,{lap_time_ms} as integer), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT r.race_sk, f.date_sk, d.driver_sk, c.constructor_sk, i.circuit_sk, v.lap AS lap_number, v.position AS lap_position, v.milliseconds AS lap_time_ms FROM silver.lap_times AS v INNER JOIN silver.races AS sr ON sr.race_id = v.race_id INNER JOIN gold.dim_race AS r ON r.race_id = v.race_id INNER JOIN gold.dim_date AS f ON f.full_date = r.race_date INNER JOIN gold.dim_driver AS d ON d.driver_id = v.driver_id INNER JOIN gold.dim_circuit AS i ON i.circuit_id = sr.circuit_id INNER JOIN ( SELECT race_id, driver_id, MIN(constructor_id) AS constructor_id FROM silver.results GROUP BY race_id, driver_id HAVING COUNT(DISTINCT constructor_id) = 1 ) AS result ON result.race_id = v.race_id AND result.driver_id = v.driver_id INNER JOIN gold.dim_constructor AS c ON c.constructor_id = result.constructor_id WHERE v.lap >= 1 AND v.position >= 1 AND v.milliseconds BETWEEN 1 AND 99999999', format: 'query') ~> vueltasSilver",
+        "vueltasSilver derive(lap_time_sec=toDecimal(toLong(lap_time_ms)/1000.0,8,3),{_loaded_at}=currentUTC()) ~> calcularSegundos",
+        "calcularSegundos alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{lap_number} as short,{lap_position} as short,{lap_time_ms} as integer,{lap_time_sec} as decimal(8,3),{_loaded_at} as timestamp), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['race_sk','driver_sk','lap_number'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_sk} = {race_sk},{date_sk} = {date_sk},{driver_sk} = {driver_sk},{constructor_sk} = {constructor_sk},{circuit_sk} = {circuit_sk},{lap_number} = {lap_number},{lap_position} = {lap_position},{lap_time_ms} = {lap_time_ms},{lap_time_sec} = {lap_time_sec},{_loaded_at} = {_loaded_at})) ~> sink1"
       ]
     }
   }
