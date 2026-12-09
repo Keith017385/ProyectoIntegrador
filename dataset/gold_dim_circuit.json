@@ -1,0 +1,59 @@
+{
+  "name": "gold_dim_circuit",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "db_formulauno",
+      "type": "LinkedServiceReference"
+    },
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "AzureSqlTable",
+    "schema": [
+      {
+        "name": "circuit_sk",
+        "type": "int"
+      },
+      {
+        "name": "circuit_id",
+        "type": "int"
+      },
+      {
+        "name": "circuit_ref",
+        "type": "varchar"
+      },
+      {
+        "name": "circuit_name",
+        "type": "varchar"
+      },
+      {
+        "name": "location",
+        "type": "varchar"
+      },
+      {
+        "name": "country",
+        "type": "varchar"
+      },
+      {
+        "name": "latitude",
+        "type": "decimal",
+        "precision": 9,
+        "scale": 6
+      },
+      {
+        "name": "longitude",
+        "type": "decimal",
+        "precision": 9,
+        "scale": 6
+      },
+      {
+        "name": "altitude_m",
+        "type": "int"
+      }
+    ],
+    "typeProperties": {
+      "schema": "gold",
+      "table": "dim_circuit"
+    }
+  }
+}

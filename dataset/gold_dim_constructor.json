@@ -1,0 +1,39 @@
+{
+  "name": "gold_dim_constructor",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "db_formulauno",
+      "type": "LinkedServiceReference"
+    },
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "AzureSqlTable",
+    "schema": [
+      {
+        "name": "constructor_sk",
+        "type": "int"
+      },
+      {
+        "name": "constructor_id",
+        "type": "int"
+      },
+      {
+        "name": "constructor_ref",
+        "type": "varchar"
+      },
+      {
+        "name": "constructor_name",
+        "type": "varchar"
+      },
+      {
+        "name": "nationality",
+        "type": "varchar"
+      }
+    ],
+    "typeProperties": {
+      "schema": "gold",
+      "table": "dim_constructor"
+    }
+  }
+}

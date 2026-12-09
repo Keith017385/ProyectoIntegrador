@@ -1,0 +1,47 @@
+{
+  "name": "df_gold_dim_constructor",
+  "properties": {
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "silver_constructors",
+            "type": "DatasetReference"
+          },
+          "name": "source1"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "gold_dim_constructor",
+            "type": "DatasetReference"
+          },
+          "name": "sink1"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "nacionalidad"
+        },
+        {
+          "name": "mapearDimension"
+        },
+        {
+          "name": "upsertsink1"
+        }
+      ],
+      "scriptLines": [
+        "source(output({constructor_id} as integer,{constructor_ref} as string,{name} as string,{nationality} as string,{url} as string,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
+        "source1 derive(nationality=coalesce(nationality,'Unknown')) ~> nacionalidad",
+        "nacionalidad select(mapColumn({constructor_id} = {constructor_id},{constructor_ref} = {constructor_ref},{constructor_name} = {name},{nationality} = {nationality}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
+        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({constructor_id} as integer,{constructor_ref} as string,{constructor_name} as string,{nationality} as string), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['constructor_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({constructor_id} = {constructor_id},{constructor_ref} = {constructor_ref},{constructor_name} = {constructor_name},{nationality} = {nationality})) ~> sink1"
+      ]
+    }
+  }
+}

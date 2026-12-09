@@ -1,0 +1,43 @@
+{
+  "name": "df_gold_dim_circuit",
+  "properties": {
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "silver_circuits",
+            "type": "DatasetReference"
+          },
+          "name": "source1"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "gold_dim_circuit",
+            "type": "DatasetReference"
+          },
+          "name": "sink1"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "mapearDimension"
+        },
+        {
+          "name": "upsertsink1"
+        }
+      ],
+      "scriptLines": [
+        "source(output({circuit_id} as integer,{circuit_ref} as string,{name} as string,{location} as string,{country} as string,{lat} as decimal(9,6),{lng} as decimal(9,6),{alt} as integer,{url} as string,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
+        "source1 select(mapColumn({circuit_id} = {circuit_id},{circuit_ref} = {circuit_ref},{circuit_name} = {name},{location} = {location},{country} = {country},{latitude} = {lat},{longitude} = {lng},{altitude_m} = {alt}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
+        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({circuit_id} as integer,{circuit_ref} as string,{circuit_name} as string,{location} as string,{country} as string,{latitude} as decimal(9,6),{longitude} as decimal(9,6),{altitude_m} as integer), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['circuit_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({circuit_id} = {circuit_id},{circuit_ref} = {circuit_ref},{circuit_name} = {circuit_name},{location} = {location},{country} = {country},{latitude} = {latitude},{longitude} = {longitude},{altitude_m} = {altitude_m})) ~> sink1"
+      ]
+    }
+  }
+}

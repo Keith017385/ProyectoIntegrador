@@ -1,0 +1,87 @@
+{
+  "name": "gold_fact_qualifying",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "db_formulauno",
+      "type": "LinkedServiceReference"
+    },
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "AzureSqlTable",
+    "schema": [
+      {
+        "name": "qualifying_sk",
+        "type": "bigint"
+      },
+      {
+        "name": "qualify_id",
+        "type": "int"
+      },
+      {
+        "name": "race_sk",
+        "type": "int"
+      },
+      {
+        "name": "date_sk",
+        "type": "int"
+      },
+      {
+        "name": "driver_sk",
+        "type": "int"
+      },
+      {
+        "name": "constructor_sk",
+        "type": "int"
+      },
+      {
+        "name": "circuit_sk",
+        "type": "int"
+      },
+      {
+        "name": "car_number",
+        "type": "smallint"
+      },
+      {
+        "name": "qualifying_position",
+        "type": "smallint"
+      },
+      {
+        "name": "q1_ms",
+        "type": "int"
+      },
+      {
+        "name": "q2_ms",
+        "type": "int"
+      },
+      {
+        "name": "q3_ms",
+        "type": "int"
+      },
+      {
+        "name": "best_qualifying_ms",
+        "type": "int"
+      },
+      {
+        "name": "reached_q2",
+        "type": "tinyint"
+      },
+      {
+        "name": "reached_q3",
+        "type": "tinyint"
+      },
+      {
+        "name": "is_pole_position",
+        "type": "tinyint"
+      },
+      {
+        "name": "_loaded_at",
+        "type": "datetime2"
+      }
+    ],
+    "typeProperties": {
+      "schema": "gold",
+      "table": "fact_qualifying"
+    }
+  }
+}

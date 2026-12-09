@@ -1,0 +1,47 @@
+{
+  "name": "df_gold_dim_driver",
+  "properties": {
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "silver_drivers",
+            "type": "DatasetReference"
+          },
+          "name": "source1"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "gold_dim_driver",
+            "type": "DatasetReference"
+          },
+          "name": "sink1"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "atributosPiloto"
+        },
+        {
+          "name": "mapearDimension"
+        },
+        {
+          "name": "upsertsink1"
+        }
+      ],
+      "scriptLines": [
+        "source(output({driver_id} as integer,{driver_ref} as string,{number} as string,{code} as string,{forename} as string,{surname} as string,{dob} as date,{nationality} as string,{url} as string,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
+        "source1 derive(number=toShort(number), full_name=concat(forename,' ',surname), nationality=coalesce(nationality,'Unknown')) ~> atributosPiloto",
+        "atributosPiloto select(mapColumn({driver_id} = {driver_id},{driver_ref} = {driver_ref},{permanent_number} = {number},{driver_code} = {code},{forename} = {forename},{surname} = {surname},{full_name} = {full_name},{dob} = {dob},{nationality} = {nationality}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
+        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({driver_id} as integer,{driver_ref} as string,{permanent_number} as short,{driver_code} as string,{forename} as string,{surname} as string,{full_name} as string,{dob} as date,{nationality} as string), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['driver_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({driver_id} = {driver_id},{driver_ref} = {driver_ref},{permanent_number} = {permanent_number},{driver_code} = {driver_code},{forename} = {forename},{surname} = {surname},{full_name} = {full_name},{dob} = {dob},{nationality} = {nationality})) ~> sink1"
+      ]
+    }
+  }
+}

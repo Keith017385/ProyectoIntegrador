@@ -1,0 +1,113 @@
+{
+  "name": "gold_fact_race_results",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "db_formulauno",
+      "type": "LinkedServiceReference"
+    },
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "AzureSqlTable",
+    "schema": [
+      {
+        "name": "result_sk",
+        "type": "bigint"
+      },
+      {
+        "name": "result_id",
+        "type": "int"
+      },
+      {
+        "name": "race_sk",
+        "type": "int"
+      },
+      {
+        "name": "date_sk",
+        "type": "int"
+      },
+      {
+        "name": "driver_sk",
+        "type": "int"
+      },
+      {
+        "name": "constructor_sk",
+        "type": "int"
+      },
+      {
+        "name": "circuit_sk",
+        "type": "int"
+      },
+      {
+        "name": "status_sk",
+        "type": "int"
+      },
+      {
+        "name": "grid_position",
+        "type": "smallint"
+      },
+      {
+        "name": "final_position",
+        "type": "smallint"
+      },
+      {
+        "name": "position_order",
+        "type": "smallint"
+      },
+      {
+        "name": "points",
+        "type": "decimal",
+        "precision": 6,
+        "scale": 2
+      },
+      {
+        "name": "laps_completed",
+        "type": "smallint"
+      },
+      {
+        "name": "race_time_ms",
+        "type": "bigint"
+      },
+      {
+        "name": "fastest_lap_ms",
+        "type": "int"
+      },
+      {
+        "name": "fastest_lap_speed_kph",
+        "type": "decimal",
+        "precision": 6,
+        "scale": 3
+      },
+      {
+        "name": "is_win",
+        "type": "tinyint"
+      },
+      {
+        "name": "is_podium",
+        "type": "tinyint"
+      },
+      {
+        "name": "is_dnf",
+        "type": "tinyint"
+      },
+      {
+        "name": "positions_gained",
+        "type": "smallint"
+      },
+      {
+        "name": "driver_age_at_race",
+        "type": "decimal",
+        "precision": 4,
+        "scale": 1
+      },
+      {
+        "name": "_loaded_at",
+        "type": "datetime2"
+      }
+    ],
+    "typeProperties": {
+      "schema": "gold",
+      "table": "fact_race_results"
+    }
+  }
+}

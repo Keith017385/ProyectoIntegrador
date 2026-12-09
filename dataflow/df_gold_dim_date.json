@@ -1,0 +1,47 @@
+{
+  "name": "df_gold_dim_date",
+  "properties": {
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "silver_races",
+            "type": "DatasetReference"
+          },
+          "name": "source1"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "gold_dim_date",
+            "type": "DatasetReference"
+          },
+          "name": "sink1"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "atributosFecha"
+        },
+        {
+          "name": "mapearDimension"
+        },
+        {
+          "name": "upsertsink1"
+        }
+      ],
+      "scriptLines": [
+        "source(output({full_date} as date), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT DISTINCT [date] AS full_date FROM silver.races WHERE [date] IS NOT NULL', format: 'query') ~> source1",
+        "source1 derive(date_sk=toInteger(toString(full_date,'yyyyMMdd')), year=toShort(year(full_date)), decade=concat(toString(toInteger(floor(year(full_date)/10)*10)),'s'), quarter=toShort(ceil(month(full_date)/3.0)), month=toShort(month(full_date)), month_name=toString(full_date,'MMMM'), day_of_week=toString(full_date,'EEEE')) ~> atributosFecha",
+        "atributosFecha select(mapColumn({date_sk} = {date_sk},{full_date} = {full_date},{year} = {year},{decade} = {decade},{quarter} = {quarter},{month} = {month},{month_name} = {month_name},{day_of_week} = {day_of_week}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
+        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({date_sk} as integer,{full_date} as date,{year} as short,{decade} as string,{quarter} as short,{month} as short,{month_name} as string,{day_of_week} as string), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['date_sk'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({date_sk} = {date_sk},{full_date} = {full_date},{year} = {year},{decade} = {decade},{quarter} = {quarter},{month} = {month},{month_name} = {month_name},{day_of_week} = {day_of_week})) ~> sink1"
+      ]
+    }
+  }
+}

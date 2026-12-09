@@ -1,0 +1,65 @@
+{
+  "name": "gold_fact_pit_stops",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "db_formulauno",
+      "type": "LinkedServiceReference"
+    },
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "AzureSqlTable",
+    "schema": [
+      {
+        "name": "pit_stop_sk",
+        "type": "bigint"
+      },
+      {
+        "name": "race_sk",
+        "type": "int"
+      },
+      {
+        "name": "date_sk",
+        "type": "int"
+      },
+      {
+        "name": "driver_sk",
+        "type": "int"
+      },
+      {
+        "name": "constructor_sk",
+        "type": "int"
+      },
+      {
+        "name": "circuit_sk",
+        "type": "int"
+      },
+      {
+        "name": "stop_number",
+        "type": "tinyint"
+      },
+      {
+        "name": "lap_number",
+        "type": "smallint"
+      },
+      {
+        "name": "duration_ms",
+        "type": "int"
+      },
+      {
+        "name": "duration_sec",
+        "type": "decimal",
+        "precision": 8,
+        "scale": 3
+      },
+      {
+        "name": "_loaded_at",
+        "type": "datetime2"
+      }
+    ],
+    "typeProperties": {
+      "schema": "gold",
+      "table": "fact_pit_stops"
+    }
+  }
+}

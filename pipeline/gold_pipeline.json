@@ -1,0 +1,440 @@
+{
+  "name": "gold_pipeline",
+  "properties": {
+    "description": "Seis dimensiones y cinco hechos mediante Mapping Data Flows, con búsquedas de claves, cálculos, validación y upsert.",
+    "folder": {
+      "name": "Gold"
+    },
+    "concurrency": 1,
+    "activities": [
+      {
+        "name": "dim_date",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_date",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "dim_race",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_race",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "dim_driver",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_driver",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "dim_constructor",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_constructor",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "dim_circuit",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_circuit",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "dim_status",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_dim_status",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "fact_race_results",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_status",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_fact_race_results",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "fact_pit_stops",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_status",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_fact_pit_stops",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "fact_qualifying",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_status",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_fact_qualifying",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "fact_sprint_results",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_status",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_fact_sprint_results",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      },
+      {
+        "name": "fact_lap_times",
+        "type": "ExecuteDataFlow",
+        "dependsOn": [
+          {
+            "activity": "dim_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_race",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_driver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_constructor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_circuit",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "dim_status",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflow": {
+            "referenceName": "df_gold_fact_lap_times",
+            "type": "DataFlowReference"
+          },
+          "compute": {
+            "coreCount": 8,
+            "computeType": "General"
+          },
+          "traceLevel": "Fine"
+        }
+      }
+    ],
+    "annotations": []
+  }
+}

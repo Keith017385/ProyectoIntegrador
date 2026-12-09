@@ -1,0 +1,47 @@
+{
+  "name": "df_gold_dim_status",
+  "properties": {
+    "folder": {
+      "name": "Gold"
+    },
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "silver_status",
+            "type": "DatasetReference"
+          },
+          "name": "source1"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "gold_dim_status",
+            "type": "DatasetReference"
+          },
+          "name": "sink1"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "categoriasEstado"
+        },
+        {
+          "name": "mapearDimension"
+        },
+        {
+          "name": "upsertsink1"
+        }
+      ],
+      "scriptLines": [
+        "source(output({status_id} as integer,{status} as string,{_source_file} as string,{_loaded_at} as timestamp), allowSchemaDrift: true, validateSchema: false, isolationLevel: 'READ_COMMITTED', format: 'table') ~> source1",
+        "source1 derive(is_finished_flag=status == 'Finished' || startsWith(status,'+'), status_category=case(status == 'Finished' || startsWith(status,'+'),'Finished', in([3,4,20,104,130,137,138],status_id),'Accident', in([2,31,54,62,68,73,77,78,81,82,89,90,92,96,97,100,107,139],status_id),'Other','Mechanical')) ~> categoriasEstado",
+        "categoriasEstado select(mapColumn({status_id} = {status_id},{status_description} = {status},{status_category} = {status_category},{is_finished_flag} = {is_finished_flag}), skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true) ~> mapearDimension",
+        "mapearDimension alterRow(upsertIf(true())) ~> upsertsink1",
+        "upsertsink1 sink(allowSchemaDrift: false, validateSchema: false, input({status_id} as integer,{status_description} as string,{status_category} as string,{is_finished_flag} as boolean), deletable:false, insertable:false, updateable:false, upsertable:true, keys:['status_id'], format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({status_id} = {status_id},{status_description} = {status_description},{status_category} = {status_category},{is_finished_flag} = {is_finished_flag})) ~> sink1"
+      ]
+    }
+  }
+}
