@@ -4,1920 +4,432 @@
 		"activities": [
 			{
 				"name": "circuits",
-				"type": "Copy",
+				"type": "ExecuteDataFlow",
 				"dependsOn": [],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/circuits.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_circuits",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[circuits];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "circuitId"
-								},
-								"sink": {
-									"name": "circuitId"
-								}
-							},
-							{
-								"source": {
-									"name": "circuitRef"
-								},
-								"sink": {
-									"name": "circuitRef"
-								}
-							},
-							{
-								"source": {
-									"name": "name"
-								},
-								"sink": {
-									"name": "name"
-								}
-							},
-							{
-								"source": {
-									"name": "location"
-								},
-								"sink": {
-									"name": "location"
-								}
-							},
-							{
-								"source": {
-									"name": "country"
-								},
-								"sink": {
-									"name": "country"
-								}
-							},
-							{
-								"source": {
-									"name": "lat"
-								},
-								"sink": {
-									"name": "lat"
-								}
-							},
-							{
-								"source": {
-									"name": "lng"
-								},
-								"sink": {
-									"name": "lng"
-								}
-							},
-							{
-								"source": {
-									"name": "alt"
-								},
-								"sink": {
-									"name": "alt"
-								}
-							},
-							{
-								"source": {
-									"name": "url"
-								},
-								"sink": {
-									"name": "url"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_circuits",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_circuits",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
 				"name": "constructor_results",
-				"type": "Copy",
-				"dependsOn": [],
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "circuits",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/constructor_results.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_constructor_results",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[constructor_results];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "constructorResultsId"
-								},
-								"sink": {
-									"name": "constructorResultsId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "points"
-								},
-								"sink": {
-									"name": "points"
-								}
-							},
-							{
-								"source": {
-									"name": "status"
-								},
-								"sink": {
-									"name": "status"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_constructor_results",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_constructor_results",
-						"type": "DatasetReference"
-					}
-				]
-			},
-			{
-				"name": "constructor_standings",
-				"type": "Copy",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/constructor_standings.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
-					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[constructor_standings];"
-					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "constructorStandingsId"
-								},
-								"sink": {
-									"name": "constructorStandingsId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "points"
-								},
-								"sink": {
-									"name": "points"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "positionText"
-								},
-								"sink": {
-									"name": "positionText"
-								}
-							},
-							{
-								"source": {
-									"name": "wins"
-								},
-								"sink": {
-									"name": "wins"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_constructor_standings",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_constructor_standings",
-						"type": "DatasetReference"
-					}
-				]
-			},
-			{
-				"name": "constructors",
-				"type": "Copy",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/constructors.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
-					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[constructors];"
-					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorRef"
-								},
-								"sink": {
-									"name": "constructorRef"
-								}
-							},
-							{
-								"source": {
-									"name": "name"
-								},
-								"sink": {
-									"name": "name"
-								}
-							},
-							{
-								"source": {
-									"name": "nationality"
-								},
-								"sink": {
-									"name": "nationality"
-								}
-							},
-							{
-								"source": {
-									"name": "url"
-								},
-								"sink": {
-									"name": "url"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_constructors",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_constructors",
-						"type": "DatasetReference"
-					}
-				]
-			},
-			{
-				"name": "driver_standings",
-				"type": "Copy",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/driver_standings.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
-					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[driver_standings];"
-					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "driverStandingsId"
-								},
-								"sink": {
-									"name": "driverStandingsId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "points"
-								},
-								"sink": {
-									"name": "points"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "positionText"
-								},
-								"sink": {
-									"name": "positionText"
-								}
-							},
-							{
-								"source": {
-									"name": "wins"
-								},
-								"sink": {
-									"name": "wins"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_driver_standings",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_driver_standings",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
 				"name": "drivers",
-				"type": "Copy",
-				"dependsOn": [],
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "driver_standings",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/drivers.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_drivers",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[drivers];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverRef"
-								},
-								"sink": {
-									"name": "driverRef"
-								}
-							},
-							{
-								"source": {
-									"name": "number"
-								},
-								"sink": {
-									"name": "number"
-								}
-							},
-							{
-								"source": {
-									"name": "code"
-								},
-								"sink": {
-									"name": "code"
-								}
-							},
-							{
-								"source": {
-									"name": "forename"
-								},
-								"sink": {
-									"name": "forename"
-								}
-							},
-							{
-								"source": {
-									"name": "surname"
-								},
-								"sink": {
-									"name": "surname"
-								}
-							},
-							{
-								"source": {
-									"name": "dob"
-								},
-								"sink": {
-									"name": "dob"
-								}
-							},
-							{
-								"source": {
-									"name": "nationality"
-								},
-								"sink": {
-									"name": "nationality"
-								}
-							},
-							{
-								"source": {
-									"name": "url"
-								},
-								"sink": {
-									"name": "url"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_drivers",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_drivers",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
-				"name": "lap_times",
-				"type": "Copy",
-				"dependsOn": [],
+				"name": "driver_standings",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "constructors",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/lap_times.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_driver_standings",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[lap_times];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "lap"
-								},
-								"sink": {
-									"name": "lap"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "time"
-								},
-								"sink": {
-									"name": "time"
-								}
-							},
-							{
-								"source": {
-									"name": "milliseconds"
-								},
-								"sink": {
-									"name": "milliseconds"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_lap_times",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_lap_times",
-						"type": "DatasetReference"
-					}
-				]
-			},
-			{
-				"name": "pit_stops",
-				"type": "Copy",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/pit_stops.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
-					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[pit_stops];"
-					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "stop"
-								},
-								"sink": {
-									"name": "stop"
-								}
-							},
-							{
-								"source": {
-									"name": "lap"
-								},
-								"sink": {
-									"name": "lap"
-								}
-							},
-							{
-								"source": {
-									"name": "time"
-								},
-								"sink": {
-									"name": "time"
-								}
-							},
-							{
-								"source": {
-									"name": "duration"
-								},
-								"sink": {
-									"name": "duration"
-								}
-							},
-							{
-								"source": {
-									"name": "milliseconds"
-								},
-								"sink": {
-									"name": "milliseconds"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_pit_stops",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_pit_stops",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
 				"name": "qualifying",
-				"type": "Copy",
-				"dependsOn": [],
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "pit_stops",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/qualifying.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_qualifying",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[qualifying];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "qualifyId"
-								},
-								"sink": {
-									"name": "qualifyId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "number"
-								},
-								"sink": {
-									"name": "number"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "q1"
-								},
-								"sink": {
-									"name": "q1"
-								}
-							},
-							{
-								"source": {
-									"name": "q2"
-								},
-								"sink": {
-									"name": "q2"
-								}
-							},
-							{
-								"source": {
-									"name": "q3"
-								},
-								"sink": {
-									"name": "q3"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_qualifying",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_qualifying",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
-				"name": "races",
-				"type": "Copy",
-				"dependsOn": [],
+				"name": "pit_stops",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "lap_times",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/races.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_pit_stops",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[races];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "year"
-								},
-								"sink": {
-									"name": "year"
-								}
-							},
-							{
-								"source": {
-									"name": "round"
-								},
-								"sink": {
-									"name": "round"
-								}
-							},
-							{
-								"source": {
-									"name": "circuitId"
-								},
-								"sink": {
-									"name": "circuitId"
-								}
-							},
-							{
-								"source": {
-									"name": "name"
-								},
-								"sink": {
-									"name": "name"
-								}
-							},
-							{
-								"source": {
-									"name": "date"
-								},
-								"sink": {
-									"name": "date"
-								}
-							},
-							{
-								"source": {
-									"name": "time"
-								},
-								"sink": {
-									"name": "time"
-								}
-							},
-							{
-								"source": {
-									"name": "url"
-								},
-								"sink": {
-									"name": "url"
-								}
-							},
-							{
-								"source": {
-									"name": "fp1_date"
-								},
-								"sink": {
-									"name": "fp1_date"
-								}
-							},
-							{
-								"source": {
-									"name": "fp1_time"
-								},
-								"sink": {
-									"name": "fp1_time"
-								}
-							},
-							{
-								"source": {
-									"name": "fp2_date"
-								},
-								"sink": {
-									"name": "fp2_date"
-								}
-							},
-							{
-								"source": {
-									"name": "fp2_time"
-								},
-								"sink": {
-									"name": "fp2_time"
-								}
-							},
-							{
-								"source": {
-									"name": "fp3_date"
-								},
-								"sink": {
-									"name": "fp3_date"
-								}
-							},
-							{
-								"source": {
-									"name": "fp3_time"
-								},
-								"sink": {
-									"name": "fp3_time"
-								}
-							},
-							{
-								"source": {
-									"name": "quali_date"
-								},
-								"sink": {
-									"name": "quali_date"
-								}
-							},
-							{
-								"source": {
-									"name": "quali_time"
-								},
-								"sink": {
-									"name": "quali_time"
-								}
-							},
-							{
-								"source": {
-									"name": "sprint_date"
-								},
-								"sink": {
-									"name": "sprint_date"
-								}
-							},
-							{
-								"source": {
-									"name": "sprint_time"
-								},
-								"sink": {
-									"name": "sprint_time"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "constructor_standings",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
 					{
-						"referenceName": "csv_races",
-						"type": "DatasetReference"
+						"activity": "constructor_results",
+						"dependencyConditions": [
+							"Succeeded"
+						]
 					}
 				],
-				"outputs": [
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_bronze_constructor_standings",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "lap_times",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
 					{
-						"referenceName": "bronze_races",
-						"type": "DatasetReference"
+						"activity": "drivers",
+						"dependencyConditions": [
+							"Succeeded"
+						]
 					}
-				]
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_lap_times",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
 			},
 			{
 				"name": "results",
-				"type": "Copy",
-				"dependsOn": [],
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "races",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/results.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_results",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[results];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "resultId"
-								},
-								"sink": {
-									"name": "resultId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "number"
-								},
-								"sink": {
-									"name": "number"
-								}
-							},
-							{
-								"source": {
-									"name": "grid"
-								},
-								"sink": {
-									"name": "grid"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "positionText"
-								},
-								"sink": {
-									"name": "positionText"
-								}
-							},
-							{
-								"source": {
-									"name": "positionOrder"
-								},
-								"sink": {
-									"name": "positionOrder"
-								}
-							},
-							{
-								"source": {
-									"name": "points"
-								},
-								"sink": {
-									"name": "points"
-								}
-							},
-							{
-								"source": {
-									"name": "laps"
-								},
-								"sink": {
-									"name": "laps"
-								}
-							},
-							{
-								"source": {
-									"name": "time"
-								},
-								"sink": {
-									"name": "time"
-								}
-							},
-							{
-								"source": {
-									"name": "milliseconds"
-								},
-								"sink": {
-									"name": "milliseconds"
-								}
-							},
-							{
-								"source": {
-									"name": "fastestLap"
-								},
-								"sink": {
-									"name": "fastestLap"
-								}
-							},
-							{
-								"source": {
-									"name": "rank"
-								},
-								"sink": {
-									"name": "rank"
-								}
-							},
-							{
-								"source": {
-									"name": "fastestLapTime"
-								},
-								"sink": {
-									"name": "fastestLapTime"
-								}
-							},
-							{
-								"source": {
-									"name": "fastestLapSpeed"
-								},
-								"sink": {
-									"name": "fastestLapSpeed"
-								}
-							},
-							{
-								"source": {
-									"name": "statusId"
-								},
-								"sink": {
-									"name": "statusId"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_results",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_results",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
-				"name": "seasons",
-				"type": "Copy",
-				"dependsOn": [],
+				"name": "races",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "qualifying",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/seasons.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_bronze_races",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[seasons];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "year"
-								},
-								"sink": {
-									"name": "year"
-								}
-							},
-							{
-								"source": {
-									"name": "url"
-								},
-								"sink": {
-									"name": "url"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_seasons",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_seasons",
-						"type": "DatasetReference"
-					}
-				]
-			},
-			{
-				"name": "sprint_results",
-				"type": "Copy",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/sprint_results.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
-					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[sprint_results];"
-					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "resultId"
-								},
-								"sink": {
-									"name": "resultId"
-								}
-							},
-							{
-								"source": {
-									"name": "raceId"
-								},
-								"sink": {
-									"name": "raceId"
-								}
-							},
-							{
-								"source": {
-									"name": "driverId"
-								},
-								"sink": {
-									"name": "driverId"
-								}
-							},
-							{
-								"source": {
-									"name": "constructorId"
-								},
-								"sink": {
-									"name": "constructorId"
-								}
-							},
-							{
-								"source": {
-									"name": "number"
-								},
-								"sink": {
-									"name": "number"
-								}
-							},
-							{
-								"source": {
-									"name": "grid"
-								},
-								"sink": {
-									"name": "grid"
-								}
-							},
-							{
-								"source": {
-									"name": "position"
-								},
-								"sink": {
-									"name": "position"
-								}
-							},
-							{
-								"source": {
-									"name": "positionText"
-								},
-								"sink": {
-									"name": "positionText"
-								}
-							},
-							{
-								"source": {
-									"name": "positionOrder"
-								},
-								"sink": {
-									"name": "positionOrder"
-								}
-							},
-							{
-								"source": {
-									"name": "points"
-								},
-								"sink": {
-									"name": "points"
-								}
-							},
-							{
-								"source": {
-									"name": "laps"
-								},
-								"sink": {
-									"name": "laps"
-								}
-							},
-							{
-								"source": {
-									"name": "time"
-								},
-								"sink": {
-									"name": "time"
-								}
-							},
-							{
-								"source": {
-									"name": "milliseconds"
-								},
-								"sink": {
-									"name": "milliseconds"
-								}
-							},
-							{
-								"source": {
-									"name": "fastestLap"
-								},
-								"sink": {
-									"name": "fastestLap"
-								}
-							},
-							{
-								"source": {
-									"name": "fastestLapTime"
-								},
-								"sink": {
-									"name": "fastestLapTime"
-								}
-							},
-							{
-								"source": {
-									"name": "statusId"
-								},
-								"sink": {
-									"name": "statusId"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
-					{
-						"referenceName": "csv_sprint_results",
-						"type": "DatasetReference"
-					}
-				],
-				"outputs": [
-					{
-						"referenceName": "bronze_sprint_results",
-						"type": "DatasetReference"
-					}
-				]
+					"traceLevel": "Fine"
+				}
 			},
 			{
 				"name": "status",
-				"type": "Copy",
-				"dependsOn": [],
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "sprint_results",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
-					"timeout": "0.01:00:00",
-					"retry": 1,
+					"timeout": "0.12:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"source": {
-						"type": "DelimitedTextSource",
-						"additionalColumns": [
-							{
-								"name": "_source_file",
-								"value": "csv/status.csv"
-							}
-						],
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false
-						},
-						"formatSettings": {
-							"type": "DelimitedTextReadSettings"
-						}
+					"dataflow": {
+						"referenceName": "df_status",
+						"type": "DataFlowReference"
 					},
-					"sink": {
-						"type": "AzureSqlSink",
-						"writeBatchSize": 10000,
-						"writeBatchTimeout": "00:30:00",
-						"preCopyScript": "TRUNCATE TABLE bronze.[status];"
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
 					},
-					"enableStaging": false,
-					"translator": {
-						"type": "TabularTranslator",
-						"mappings": [
-							{
-								"source": {
-									"name": "statusId"
-								},
-								"sink": {
-									"name": "statusId"
-								}
-							},
-							{
-								"source": {
-									"name": "status"
-								},
-								"sink": {
-									"name": "status"
-								}
-							},
-							{
-								"source": {
-									"name": "_source_file"
-								},
-								"sink": {
-									"name": "_source_file"
-								}
-							}
-						],
-						"typeConversion": true,
-						"typeConversionSettings": {
-							"allowDataTruncation": true,
-							"treatBooleanAsNumber": false
-						}
-					}
-				},
-				"inputs": [
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "sprint_results",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
 					{
-						"referenceName": "csv_status",
-						"type": "DatasetReference"
+						"activity": "seasons",
+						"dependencyConditions": [
+							"Succeeded"
+						]
 					}
 				],
-				"outputs": [
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_sprint_results",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "constructors",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
 					{
-						"referenceName": "bronze_status",
-						"type": "DatasetReference"
+						"activity": "constructor_standings",
+						"dependencyConditions": [
+							"Succeeded"
+						]
 					}
-				]
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_bronze_constructors",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "seasons",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "results",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_seasons",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
 			}
 		],
-		"concurrency": 1,
-		"annotations": [],
-		"lastPublishTime": "2026-12-11T05:12:33Z"
-	},
-	"type": "Microsoft.DataFactory/factories/pipelines"
+		"annotations": []
+	}
 }
