@@ -1,34 +1,72 @@
 {
-  "name": "df_gold_dim_race",
-  "properties": {
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "MappingDataFlow",
-    "typeProperties": {
-      "sources": [
-        {
-          "dataset": {
-            "referenceName": "silver_races",
-            "type": "DatasetReference"
-          },
-          "name": "source1"
-        }
-      ],
-      "sinks": [
-        {
-          "dataset": {
-            "referenceName": "gold_dim_race",
-            "type": "DatasetReference"
-          },
-          "name": "sink1"
-        }
-      ],
-      "transformations": [],
-      "scriptLines": [
-        "source(output({race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), allowSchemaDrift: false, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT DISTINCT s.race_id, s.[year] AS season_year, s.[round] AS round_number, s.name AS race_name, s.[date] AS race_date, s.race_time_utc FROM silver.races s WHERE NOT EXISTS (SELECT 1 FROM gold.dim_race g WHERE g.race_id = s.race_id)', format: 'query') ~> source1",
-        "source1 sink(allowSchemaDrift: false, validateSchema: false, input({race_id} as integer,{season_year} as short,{round_number} as short,{race_name} as string,{race_date} as date,{race_time_utc} as timestamp), deletable:false, insertable:true, updateable:false, upsertable:false, format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_id} = {race_id},{season_year} = {season_year},{round_number} = {round_number},{race_name} = {race_name},{race_date} = {race_date},{race_time_utc} = {race_time_utc})) ~> sink1"
-      ]
-    }
-  }
+	"name": "df_gold_dim_race",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "gold_dim_race",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as integer,",
+				"          season_year as short,",
+				"          round_number as short,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_COMMITTED',",
+				"     query: 'SELECT DISTINCT s.race_id, s.[year] AS season_year, s.[round] AS round_number, s.name AS race_name, s.[date] AS race_date, s.race_time_utc FROM silver.races s WHERE NOT EXISTS (SELECT 1 FROM gold.dim_race g WHERE g.race_id = s.race_id)',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_sk as integer,",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id,",
+				"          season_year,",
+				"          round_number,",
+				"          race_name,",
+				"          race_date,",
+				"          race_time_utc",
+				"     )) ~> sink1"
+			]
+		}
+	}
 }

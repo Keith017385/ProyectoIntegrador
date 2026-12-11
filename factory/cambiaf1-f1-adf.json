@@ -7,10 +7,5 @@
 			"isExplicitlySet": false
 		}
 	},
-	"location": "northcentralus",
-	"identity": {
-		"type": "SystemAssigned",
-		"principalId": "9b05c2c1-590d-4a9c-a1ed-a780e2ef00c4",
-		"tenantId": "cc28633f-12b8-46cb-bc15-951dae239b4d"
-	}
+	"location": "northcentralus"
 }

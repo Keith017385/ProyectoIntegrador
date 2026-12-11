@@ -26,7 +26,7 @@
 			],
 			"transformations": [
 				{
-					"name": "nombre"
+					"name": "select1"
 				},
 				{
 					"name": "dclimpieza"
@@ -78,8 +78,8 @@
 				"          {_source_file}",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> nombre",
-				"nombre derive(circuit_ref = iif(trim(circuit_ref) == '\\\\N' || trim(circuit_ref) == '' || upper(trim(circuit_ref)) == 'NULL' || upper(trim(circuit_ref)) == 'N/A', toString(null()), trim(circuit_ref)),",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(circuit_ref = iif(trim(circuit_ref) == '\\\\N' || trim(circuit_ref) == '' || upper(trim(circuit_ref)) == 'NULL' || upper(trim(circuit_ref)) == 'N/A', toString(null()), trim(circuit_ref)),",
 				"          name = iif(trim(name) == '\\\\N' || trim(name) == '' || upper(trim(name)) == 'NULL' || upper(trim(name)) == 'N/A', toString(null()), trim(name)),",
 				"          location = iif(trim(location) == '\\\\N' || trim(location) == '' || upper(trim(location)) == 'NULL' || upper(trim(location)) == 'N/A', toString(null()), trim(location)),",
 				"          country = iif(trim(country) == '\\\\N' || trim(country) == '' || upper(trim(country)) == 'NULL' || upper(trim(country)) == 'N/A', toString(null()), trim(country)),",
@@ -130,6 +130,7 @@
 				"     insertable:true,",
 				"     updateable:false,",
 				"     upsertable:false,",
+				"     truncate:true,",
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",

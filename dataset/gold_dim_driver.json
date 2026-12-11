@@ -1,59 +1,61 @@
 {
-  "name": "gold_dim_driver",
-  "properties": {
-    "linkedServiceName": {
-      "referenceName": "db_formulauno",
-      "type": "LinkedServiceReference"
-    },
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "AzureSqlTable",
-    "schema": [
-      {
-        "name": "driver_sk",
-        "type": "int"
-      },
-      {
-        "name": "driver_id",
-        "type": "int"
-      },
-      {
-        "name": "driver_ref",
-        "type": "varchar"
-      },
-      {
-        "name": "permanent_number",
-        "type": "smallint"
-      },
-      {
-        "name": "driver_code",
-        "type": "char"
-      },
-      {
-        "name": "forename",
-        "type": "varchar"
-      },
-      {
-        "name": "surname",
-        "type": "varchar"
-      },
-      {
-        "name": "full_name",
-        "type": "varchar"
-      },
-      {
-        "name": "dob",
-        "type": "date"
-      },
-      {
-        "name": "nationality",
-        "type": "varchar"
-      }
-    ],
-    "typeProperties": {
-      "schema": "gold",
-      "table": "dim_driver"
-    }
-  }
+	"name": "gold_dim_driver",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Gold"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "driver_sk",
+				"type": "int"
+			},
+			{
+				"name": "driver_id",
+				"type": "int"
+			},
+			{
+				"name": "driver_ref",
+				"type": "varchar"
+			},
+			{
+				"name": "permanent_number",
+				"type": "smallint"
+			},
+			{
+				"name": "driver_code",
+				"type": "char"
+			},
+			{
+				"name": "forename",
+				"type": "varchar"
+			},
+			{
+				"name": "surname",
+				"type": "varchar"
+			},
+			{
+				"name": "full_name",
+				"type": "varchar"
+			},
+			{
+				"name": "dob",
+				"type": "date"
+			},
+			{
+				"name": "nationality",
+				"type": "varchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "gold",
+			"table": "dim_driver"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

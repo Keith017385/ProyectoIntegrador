@@ -54,5 +54,6 @@
 			"schema": "silver",
 			"table": "lap_times"
 		}
-	}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

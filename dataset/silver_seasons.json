@@ -34,5 +34,6 @@
 			"schema": "silver",
 			"table": "seasons"
 		}
-	}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

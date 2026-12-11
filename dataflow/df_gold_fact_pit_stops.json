@@ -1,34 +1,82 @@
 {
-  "name": "df_gold_fact_pit_stops",
-  "properties": {
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "MappingDataFlow",
-    "typeProperties": {
-      "sources": [
-        {
-          "dataset": {
-            "referenceName": "silver_pit_stops",
-            "type": "DatasetReference"
-          },
-          "name": "source1"
-        }
-      ],
-      "sinks": [
-        {
-          "dataset": {
-            "referenceName": "gold_fact_pit_stops",
-            "type": "DatasetReference"
-          },
-          "name": "sink1"
-        }
-      ],
-      "transformations": [],
-      "scriptLines": [
-        "source(output({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{lap_number} as short,{stop_number} as short,{duration_ms} as integer,{duration_sec} as decimal(8,3)), allowSchemaDrift: false, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT r.race_sk, f.date_sk, d.driver_sk, c.constructor_sk, i.circuit_sk, s.lap AS lap_number, CAST(s.stop AS tinyint) AS stop_number, s.milliseconds AS duration_ms, CONVERT(decimal(8,3),s.milliseconds/1000.0) AS duration_sec FROM silver.pit_stops s JOIN silver.races sr ON sr.race_id = s.race_id JOIN gold.dim_race r ON r.race_id = s.race_id JOIN gold.dim_date f ON f.full_date = sr.[date] JOIN gold.dim_driver d ON d.driver_id = s.driver_id JOIN gold.dim_circuit i ON i.circuit_id = sr.circuit_id JOIN ( SELECT race_id, driver_id, MIN(constructor_id) AS constructor_id FROM silver.results GROUP BY race_id, driver_id HAVING COUNT(DISTINCT constructor_id) = 1 ) rc ON rc.race_id = s.race_id AND rc.driver_id = s.driver_id JOIN gold.dim_constructor c ON c.constructor_id = rc.constructor_id WHERE s.lap >= 1 AND s.milliseconds BETWEEN 1 AND 99999999 AND s.stop BETWEEN 1 AND 255 AND NOT EXISTS (SELECT 1 FROM gold.fact_pit_stops g WHERE g.race_sk = r.race_sk AND g.driver_sk = d.driver_sk AND g.stop_number = s.stop)', format: 'query') ~> source1",
-        "source1 sink(allowSchemaDrift: false, validateSchema: false, input({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{lap_number} as short,{stop_number} as short,{duration_ms} as integer,{duration_sec} as decimal(8,3)), deletable:false, insertable:true, updateable:false, upsertable:false, format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_sk} = {race_sk},{date_sk} = {date_sk},{driver_sk} = {driver_sk},{constructor_sk} = {constructor_sk},{circuit_sk} = {circuit_sk},{lap_number} = {lap_number},{stop_number} = {stop_number},{duration_ms} = {duration_ms},{duration_sec} = {duration_sec})) ~> sink1"
-      ]
-    }
-  }
+	"name": "df_gold_fact_pit_stops",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "silver_pit_stops",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "gold_fact_pit_stops",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          lap_number as short,",
+				"          stop_number as short,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3)",
+				"     ),",
+				"     allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_COMMITTED',",
+				"     query: 'SELECT r.race_sk, f.date_sk, d.driver_sk, c.constructor_sk, i.circuit_sk, s.lap AS lap_number, CAST(s.stop AS tinyint) AS stop_number, s.milliseconds AS duration_ms, CONVERT(decimal(8,3),s.milliseconds/1000.0) AS duration_sec FROM silver.pit_stops s JOIN silver.races sr ON sr.race_id = s.race_id JOIN gold.dim_race r ON r.race_id = s.race_id JOIN gold.dim_date f ON f.full_date = sr.[date] JOIN gold.dim_driver d ON d.driver_id = s.driver_id JOIN gold.dim_circuit i ON i.circuit_id = sr.circuit_id JOIN ( SELECT race_id, driver_id, MIN(constructor_id) AS constructor_id FROM silver.results GROUP BY race_id, driver_id HAVING COUNT(DISTINCT constructor_id) = 1 ) rc ON rc.race_id = s.race_id AND rc.driver_id = s.driver_id JOIN gold.dim_constructor c ON c.constructor_id = rc.constructor_id WHERE s.lap >= 1 AND s.milliseconds BETWEEN 1 AND 99999999 AND s.stop BETWEEN 1 AND 255 AND NOT EXISTS (SELECT 1 FROM gold.fact_pit_stops g WHERE g.race_sk = r.race_sk AND g.driver_sk = d.driver_sk AND g.stop_number = s.stop)',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     input(",
+				"          pit_stop_sk as long,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3),",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          lap_number,",
+				"          stop_number,",
+				"          duration_ms,",
+				"          duration_sec",
+				"     )) ~> sink1"
+			]
+		}
+	}
 }

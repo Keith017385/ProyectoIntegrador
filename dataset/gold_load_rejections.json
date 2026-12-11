@@ -1,31 +1,33 @@
 {
-  "name": "gold_load_rejections",
-  "properties": {
-    "linkedServiceName": {
-      "referenceName": "db_formulauno",
-      "type": "LinkedServiceReference"
-    },
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "AzureSqlTable",
-    "schema": [
-      {
-        "name": "source_table",
-        "type": "varchar"
-      },
-      {
-        "name": "source_key",
-        "type": "varchar"
-      },
-      {
-        "name": "reason",
-        "type": "varchar"
-      }
-    ],
-    "typeProperties": {
-      "schema": "gold",
-      "table": "load_rejections"
-    }
-  }
+	"name": "gold_load_rejections",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Gold"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "source_table",
+				"type": "varchar"
+			},
+			{
+				"name": "source_key",
+				"type": "varchar"
+			},
+			{
+				"name": "reason",
+				"type": "varchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "gold",
+			"table": "load_rejections"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

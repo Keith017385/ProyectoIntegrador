@@ -1,65 +1,67 @@
 {
-  "name": "gold_fact_lap_times",
-  "properties": {
-    "linkedServiceName": {
-      "referenceName": "db_formulauno",
-      "type": "LinkedServiceReference"
-    },
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "AzureSqlTable",
-    "schema": [
-      {
-        "name": "lap_time_sk",
-        "type": "bigint"
-      },
-      {
-        "name": "race_sk",
-        "type": "int"
-      },
-      {
-        "name": "date_sk",
-        "type": "int"
-      },
-      {
-        "name": "driver_sk",
-        "type": "int"
-      },
-      {
-        "name": "constructor_sk",
-        "type": "int"
-      },
-      {
-        "name": "circuit_sk",
-        "type": "int"
-      },
-      {
-        "name": "lap_number",
-        "type": "smallint"
-      },
-      {
-        "name": "lap_position",
-        "type": "smallint"
-      },
-      {
-        "name": "lap_time_ms",
-        "type": "int"
-      },
-      {
-        "name": "lap_time_sec",
-        "type": "decimal",
-        "precision": 8,
-        "scale": 3
-      },
-      {
-        "name": "_loaded_at",
-        "type": "datetime2"
-      }
-    ],
-    "typeProperties": {
-      "schema": "gold",
-      "table": "fact_lap_times"
-    }
-  }
+	"name": "gold_fact_lap_times",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Gold"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "lap_time_sk",
+				"type": "bigint"
+			},
+			{
+				"name": "race_sk",
+				"type": "int"
+			},
+			{
+				"name": "date_sk",
+				"type": "int"
+			},
+			{
+				"name": "driver_sk",
+				"type": "int"
+			},
+			{
+				"name": "constructor_sk",
+				"type": "int"
+			},
+			{
+				"name": "circuit_sk",
+				"type": "int"
+			},
+			{
+				"name": "lap_number",
+				"type": "smallint"
+			},
+			{
+				"name": "lap_position",
+				"type": "smallint"
+			},
+			{
+				"name": "lap_time_ms",
+				"type": "int"
+			},
+			{
+				"name": "lap_time_sec",
+				"type": "decimal",
+				"precision": 8,
+				"scale": 3
+			},
+			{
+				"name": "_loaded_at",
+				"type": "datetime2"
+			}
+		],
+		"typeProperties": {
+			"schema": "gold",
+			"table": "fact_lap_times"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

@@ -60,5 +60,6 @@
 			"schema": "silver",
 			"table": "constructor_standings"
 		}
-	}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }

@@ -1,34 +1,100 @@
 {
-  "name": "df_gold_fact_qualifying",
-  "properties": {
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "MappingDataFlow",
-    "typeProperties": {
-      "sources": [
-        {
-          "dataset": {
-            "referenceName": "silver_qualifying",
-            "type": "DatasetReference"
-          },
-          "name": "source1"
-        }
-      ],
-      "sinks": [
-        {
-          "dataset": {
-            "referenceName": "gold_fact_qualifying",
-            "type": "DatasetReference"
-          },
-          "name": "sink1"
-        }
-      ],
-      "transformations": [],
-      "scriptLines": [
-        "source(output({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{qualify_id} as integer,{car_number} as short,{qualifying_position} as short,{q1_ms} as integer,{q2_ms} as integer,{q3_ms} as integer,{best_qualifying_ms} as integer,{reached_q2} as short,{reached_q3} as short,{is_pole_position} as short), allowSchemaDrift: false, validateSchema: false, isolationLevel: 'READ_COMMITTED', query: 'SELECT r.race_sk, f.date_sk, d.driver_sk, c.constructor_sk, i.circuit_sk, s.qualify_id, s.number AS car_number, s.position AS qualifying_position, t.q1_ms, t.q2_ms, t.q3_ms, (SELECT MIN(ms) FROM (VALUES(t.q1_ms),(t.q2_ms),(t.q3_ms)) AS times(ms)) AS best_qualifying_ms, CAST(CASE WHEN t.q2_ms IS NOT NULL THEN 1 ELSE 0 END AS tinyint) AS reached_q2, CAST(CASE WHEN t.q3_ms IS NOT NULL THEN 1 ELSE 0 END AS tinyint) AS reached_q3, CAST(CASE WHEN s.position = 1 THEN 1 ELSE 0 END AS tinyint) AS is_pole_position FROM silver.qualifying s JOIN silver.races sr ON sr.race_id = s.race_id JOIN gold.dim_race r ON r.race_id = s.race_id JOIN gold.dim_date f ON f.full_date = sr.[date] JOIN gold.dim_driver d ON d.driver_id = s.driver_id JOIN gold.dim_circuit i ON i.circuit_id = sr.circuit_id JOIN gold.dim_constructor c ON c.constructor_id = s.constructor_id CROSS APPLY (VALUES (NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q1))),0), NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q2))),0), NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q3))),0))) AS t(q1_ms,q2_ms,q3_ms) WHERE s.position >= 1 AND NOT EXISTS (SELECT 1 FROM gold.fact_qualifying g WHERE g.qualify_id = s.qualify_id)', format: 'query') ~> source1",
-        "source1 sink(allowSchemaDrift: false, validateSchema: false, input({race_sk} as integer,{date_sk} as integer,{driver_sk} as integer,{constructor_sk} as integer,{circuit_sk} as integer,{qualify_id} as integer,{car_number} as short,{qualifying_position} as short,{q1_ms} as integer,{q2_ms} as integer,{q3_ms} as integer,{best_qualifying_ms} as integer,{reached_q2} as short,{reached_q3} as short,{is_pole_position} as short), deletable:false, insertable:true, updateable:false, upsertable:false, format:'table', skipDuplicateMapInputs:true, skipDuplicateMapOutputs:true, errorHandlingOption:'stopOnFirstError', mapColumn({race_sk} = {race_sk},{date_sk} = {date_sk},{driver_sk} = {driver_sk},{constructor_sk} = {constructor_sk},{circuit_sk} = {circuit_sk},{qualify_id} = {qualify_id},{car_number} = {car_number},{qualifying_position} = {qualifying_position},{q1_ms} = {q1_ms},{q2_ms} = {q2_ms},{q3_ms} = {q3_ms},{best_qualifying_ms} = {best_qualifying_ms},{reached_q2} = {reached_q2},{reached_q3} = {reached_q3},{is_pole_position} = {is_pole_position})) ~> sink1"
-      ]
-    }
-  }
+	"name": "df_gold_fact_qualifying",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "silver_qualifying",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "gold_fact_qualifying",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          qualify_id as integer,",
+				"          car_number as short,",
+				"          qualifying_position as short,",
+				"          q1_ms as integer,",
+				"          q2_ms as integer,",
+				"          q3_ms as integer,",
+				"          best_qualifying_ms as integer,",
+				"          reached_q2 as short,",
+				"          reached_q3 as short,",
+				"          is_pole_position as short",
+				"     ),",
+				"     allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_COMMITTED',",
+				"     query: 'SELECT r.race_sk, f.date_sk, d.driver_sk, c.constructor_sk, i.circuit_sk, s.qualify_id, s.number AS car_number, s.position AS qualifying_position, t.q1_ms, t.q2_ms, t.q3_ms, (SELECT MIN(ms) FROM (VALUES(t.q1_ms),(t.q2_ms),(t.q3_ms)) AS times(ms)) AS best_qualifying_ms, CAST(CASE WHEN t.q2_ms IS NOT NULL THEN 1 ELSE 0 END AS tinyint) AS reached_q2, CAST(CASE WHEN t.q3_ms IS NOT NULL THEN 1 ELSE 0 END AS tinyint) AS reached_q3, CAST(CASE WHEN s.position = 1 THEN 1 ELSE 0 END AS tinyint) AS is_pole_position FROM silver.qualifying s JOIN silver.races sr ON sr.race_id = s.race_id JOIN gold.dim_race r ON r.race_id = s.race_id JOIN gold.dim_date f ON f.full_date = sr.[date] JOIN gold.dim_driver d ON d.driver_id = s.driver_id JOIN gold.dim_circuit i ON i.circuit_id = sr.circuit_id JOIN gold.dim_constructor c ON c.constructor_id = s.constructor_id CROSS APPLY (VALUES (NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q1))),0), NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q2))),0), NULLIF(DATEDIFF(millisecond, CONVERT(time(3),\\'00:00:00\\'), TRY_CONVERT(time(3), CONCAT(\\'00:\\',s.q3))),0))) AS t(q1_ms,q2_ms,q3_ms) WHERE s.position >= 1 AND NOT EXISTS (SELECT 1 FROM gold.fact_qualifying g WHERE g.qualify_id = s.qualify_id)',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualifying_sk as long,",
+				"          qualify_id as integer,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          car_number as integer,",
+				"          qualifying_position as integer,",
+				"          q1_ms as integer,",
+				"          q2_ms as integer,",
+				"          q3_ms as integer,",
+				"          best_qualifying_ms as integer,",
+				"          reached_q2 as integer,",
+				"          reached_q3 as integer,",
+				"          is_pole_position as integer,",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          qualify_id,",
+				"          car_number,",
+				"          qualifying_position,",
+				"          q1_ms,",
+				"          q2_ms,",
+				"          q3_ms,",
+				"          best_qualifying_ms,",
+				"          reached_q2,",
+				"          reached_q3,",
+				"          is_pole_position",
+				"     )) ~> sink1"
+			]
+		}
+	}
 }

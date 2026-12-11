@@ -1,39 +1,41 @@
 {
-  "name": "gold_dim_status",
-  "properties": {
-    "linkedServiceName": {
-      "referenceName": "db_formulauno",
-      "type": "LinkedServiceReference"
-    },
-    "folder": {
-      "name": "Gold"
-    },
-    "type": "AzureSqlTable",
-    "schema": [
-      {
-        "name": "status_sk",
-        "type": "int"
-      },
-      {
-        "name": "status_id",
-        "type": "int"
-      },
-      {
-        "name": "status_description",
-        "type": "varchar"
-      },
-      {
-        "name": "status_category",
-        "type": "varchar"
-      },
-      {
-        "name": "is_finished_flag",
-        "type": "bit"
-      }
-    ],
-    "typeProperties": {
-      "schema": "gold",
-      "table": "dim_status"
-    }
-  }
+	"name": "gold_dim_status",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "db_formulauno",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Gold"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "status_sk",
+				"type": "int"
+			},
+			{
+				"name": "status_id",
+				"type": "int"
+			},
+			{
+				"name": "status_description",
+				"type": "varchar"
+			},
+			{
+				"name": "status_category",
+				"type": "varchar"
+			},
+			{
+				"name": "is_finished_flag",
+				"type": "bit"
+			}
+		],
+		"typeProperties": {
+			"schema": "gold",
+			"table": "dim_status"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }
