@@ -226,7 +226,6 @@
 				"          laps = toShort(laps),",
 				"          milliseconds = toLong(milliseconds),",
 				"          fastest_lap = toShort(fastest_lap),",
-				"          fastest_lap_time = toInteger(status_id),",
 				"          status_id = toInteger(status_id)) ~> tipos",
 				"source2 select(mapColumn(",
 				"          chk_race = race_id",
