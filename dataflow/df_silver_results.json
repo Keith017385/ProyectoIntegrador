@@ -241,7 +241,7 @@
 				"          race_id = toInteger(race_id),",
 				"          driver_id = toInteger(driver_id),",
 				"          constructor_id = toInteger(constructor_id),",
-				"          grid = toShort(rank),",
+				"          grid = toShort(grid),",
 				"          position = toShort(position),",
 				"          position_order = toShort(position_order),",
 				"          points = toDecimal(points, 8, 2),",
