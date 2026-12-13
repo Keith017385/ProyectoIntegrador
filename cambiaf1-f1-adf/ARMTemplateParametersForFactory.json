@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "cambiaf1-f1-adf"
+		},
+		"db_formulauno_password": {
+			"value": ""
+		},
+		"raw_formulauno_accountKey": {
+			"value": ""
+		},
+		"db_formulauno_properties_typeProperties_server": {
+			"value": "cambiaf1-f1-sql-frc.database.windows.net"
+		},
+		"db_formulauno_properties_typeProperties_database": {
+			"value": "dw_formula_1"
+		},
+		"db_formulauno_properties_typeProperties_userName": {
+			"value": "f1admin"
+		},
+		"raw_formulauno_properties_typeProperties_url": {
+			"value": "https://cambiaf1f1raw.dfs.core.windows.net/"
+		},
+		"pe-formula1-dfs_properties_privateLinkResourceId": {
+			"value": "/subscriptions/b653da81-5d6c-4026-92fa-dd82f686e02c/resourceGroups/rg-cambiaf1-f1/providers/Microsoft.Storage/storageAccounts/cambiaf1f1raw"
+		},
+		"pe-formula1-dfs_properties_groupId": {
+			"value": "dfs"
+		},
+		"pe-formula1-sql_properties_privateLinkResourceId": {
+			"value": "/subscriptions/b653da81-5d6c-4026-92fa-dd82f686e02c/resourceGroups/rg-cambiaf1-f1/providers/Microsoft.Sql/servers/cambiaf1-f1-sql"
+		},
+		"pe-formula1-sql_properties_groupId": {
+			"value": "sqlServer"
+		}
+	}
+}
